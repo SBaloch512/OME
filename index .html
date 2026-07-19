@@ -1,0 +1,1655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DevOps Foundations — Interactive Study Vault</title>
+<style>
+:root{
+  --bg:#05070a;
+  --bg-panel:#0a0e14;
+  --bg-panel2:#0d1219;
+  --bg-card:#0e131b;
+  --border:#1b2431;
+  --border-soft:#141b26;
+  --cyber:#3fd0ff;
+  --cyber-dim:#1a7fa3;
+  --cyber-glow:rgba(63,208,255,0.35);
+  --cyber2:#7c5cff;
+  --amber:#ffb454;
+  --green:#4ee6a8;
+  --red:#ff6b6b;
+  --text:#dbe6ef;
+  --text-dim:#7b8899;
+  --text-faint:#4b5666;
+  --mono:'JetBrains Mono','Fira Code',ui-monospace,Consolas,monospace;
+  --sans:'Inter','Segoe UI',system-ui,sans-serif;
+  --radius:14px;
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0;
+  background:
+    radial-gradient(ellipse 1200px 700px at 15% -10%, rgba(63,208,255,0.07), transparent 60%),
+    radial-gradient(ellipse 1000px 600px at 90% 10%, rgba(124,92,255,0.06), transparent 60%),
+    var(--bg);
+  color:var(--text);
+  font-family:var(--sans);
+  line-height:1.6;
+  min-height:100vh;
+}
+::selection{background:var(--cyber-glow);color:#fff;}
+::-webkit-scrollbar{width:10px;height:10px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:8px;}
+::-webkit-scrollbar-thumb:hover{background:var(--cyber-dim);}
+
+a{color:var(--cyber);}
+
+/* ===== Top Bar ===== */
+#topbar{
+  position:sticky;top:0;z-index:200;
+  display:flex;align-items:center;gap:14px;
+  padding:12px 22px;
+  background:rgba(5,7,10,0.85);
+  backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--border-soft);
+}
+#topbar .brand{
+  font-family:var(--mono);
+  font-weight:700;
+  font-size:15px;
+  letter-spacing:0.5px;
+  color:var(--cyber);
+  display:flex;align-items:center;gap:8px;
+  white-space:nowrap;
+}
+#topbar .brand .dot{
+  width:9px;height:9px;border-radius:50%;
+  background:var(--cyber);
+  box-shadow:0 0 10px 2px var(--cyber-glow);
+  animation:pulse 2.2s ease-in-out infinite;
+}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:0.5;transform:scale(0.75);}}
+
+#searchWrap{flex:1;max-width:420px;position:relative;}
+#searchBox{
+  width:100%;
+  background:var(--bg-panel);
+  border:1px solid var(--border);
+  color:var(--text);
+  padding:9px 14px 9px 34px;
+  border-radius:10px;
+  font-size:13.5px;
+  font-family:var(--sans);
+  outline:none;
+  transition:.2s;
+}
+#searchBox:focus{border-color:var(--cyber-dim);box-shadow:0 0 0 3px rgba(63,208,255,0.12);}
+#searchWrap::before{
+  content:'⌕';
+  position:absolute;left:12px;top:50%;transform:translateY(-50%);
+  color:var(--text-dim);font-size:15px;pointer-events:none;
+}
+#searchCount{font-size:11px;color:var(--text-faint);position:absolute;right:10px;top:50%;transform:translateY(-50%);}
+
+.topbtn{
+  background:var(--bg-panel);
+  border:1px solid var(--border);
+  color:var(--text-dim);
+  padding:8px 12px;
+  border-radius:10px;
+  font-size:12.5px;
+  font-family:var(--mono);
+  cursor:pointer;
+  transition:.2s;
+  white-space:nowrap;
+  display:flex;align-items:center;gap:6px;
+}
+.topbtn:hover{color:var(--cyber);border-color:var(--cyber-dim);box-shadow:0 0 12px -4px var(--cyber-glow);}
+.topbtn.active{color:var(--bg);background:var(--cyber);border-color:var(--cyber);}
+
+#progressMini{
+  display:flex;align-items:center;gap:8px;
+  font-family:var(--mono);font-size:11.5px;color:var(--text-dim);
+  white-space:nowrap;
+}
+#progressMiniBar{width:70px;height:6px;border-radius:4px;background:var(--bg-panel2);overflow:hidden;border:1px solid var(--border);}
+#progressMiniFill{height:100%;width:0%;background:linear-gradient(90deg,var(--cyber-dim),var(--cyber));transition:width .4s;}
+
+/* ===== Layout ===== */
+#layout{display:flex;max-width:1500px;margin:0 auto;align-items:flex-start;}
+#toc{
+  position:sticky;top:64px;
+  width:250px;flex-shrink:0;
+  height:calc(100vh - 64px);
+  overflow-y:auto;
+  padding:20px 10px 40px 22px;
+}
+#toc h4{font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:var(--text-faint);margin:0 0 10px 8px;}
+.toc-topic{margin-bottom:4px;}
+.toc-topic > a{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:9px 10px;border-radius:9px;
+  color:var(--text-dim);text-decoration:none;font-size:13px;font-weight:600;
+  transition:.15s;
+  border-left:2px solid transparent;
+}
+.toc-topic > a:hover{background:var(--bg-panel);color:var(--text);}
+.toc-topic > a.current{color:var(--cyber);border-left-color:var(--cyber);background:var(--bg-panel);}
+.toc-topic .tcheck{
+  width:16px;height:16px;border-radius:5px;border:1.5px solid var(--border);
+  flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:10px;
+  transition:.2s;
+}
+.toc-topic .tcheck.done{background:var(--green);border-color:var(--green);color:#04140c;}
+.toc-sub{padding-left:20px;margin-top:2px;margin-bottom:8px;border-left:1px solid var(--border-soft);}
+.toc-sub a{
+  display:block;padding:5px 10px;font-size:12px;color:var(--text-faint);
+  text-decoration:none;border-radius:6px;transition:.15s;
+}
+.toc-sub a:hover{color:var(--cyber);background:var(--bg-panel);}
+
+#main{flex:1;min-width:0;padding:26px 30px 120px;}
+
+/* ===== Hero ===== */
+#hero{
+  border:1px solid var(--border);
+  border-radius:20px;
+  padding:38px 34px;
+  margin-bottom:34px;
+  background:linear-gradient(160deg, rgba(63,208,255,0.06), rgba(124,92,255,0.03) 60%, transparent);
+  position:relative;
+  overflow:hidden;
+}
+#hero::after{
+  content:'';position:absolute;inset:0;
+  background-image:
+    linear-gradient(var(--border-soft) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border-soft) 1px, transparent 1px);
+  background-size:34px 34px;
+  mask-image:radial-gradient(ellipse 700px 300px at 20% 20%, black, transparent);
+  opacity:0.5;pointer-events:none;
+}
+#hero h1{
+  font-size:clamp(26px,3.4vw,40px);margin:0 0 10px;
+  font-weight:800;letter-spacing:-0.5px;
+  background:linear-gradient(90deg,#fff,var(--cyber) 70%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  position:relative;
+}
+#hero p.tag{color:var(--text-dim);font-size:15px;max-width:640px;margin:0 0 22px;position:relative;}
+.hero-stats{display:flex;gap:28px;flex-wrap:wrap;position:relative;}
+.hero-stat{font-family:var(--mono);}
+.hero-stat b{display:block;font-size:22px;color:var(--cyber);}
+.hero-stat span{font-size:11px;color:var(--text-faint);text-transform:uppercase;letter-spacing:1px;}
+
+/* ===== Study Tools Bar ===== */
+#toolsbar{
+  display:flex;gap:12px;flex-wrap:wrap;margin-bottom:32px;
+}
+.toolcard{
+  flex:1;min-width:180px;
+  background:var(--bg-panel);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:14px 16px;
+  display:flex;align-items:center;gap:12px;
+}
+.toolcard .ticon{font-size:20px;}
+.toolcard .tval{font-family:var(--mono);font-size:20px;font-weight:700;color:var(--cyber);}
+.toolcard .tlabel{font-size:11px;color:var(--text-faint);text-transform:uppercase;letter-spacing:0.6px;}
+.toolcard button{
+  margin-left:auto;background:transparent;border:1px solid var(--border);color:var(--text-dim);
+  padding:6px 10px;border-radius:8px;font-size:11px;cursor:pointer;font-family:var(--mono);
+}
+.toolcard button:hover{color:var(--cyber);border-color:var(--cyber-dim);}
+
+/* ===== Topic Section ===== */
+.topic-section{margin-bottom:56px;scroll-margin-top:70px;}
+.topic-head{
+  display:flex;align-items:center;gap:16px;
+  padding-bottom:16px;margin-bottom:22px;
+  border-bottom:1px solid var(--border);
+}
+.topic-head .ticon-big{
+  width:52px;height:52px;border-radius:14px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:24px;flex-shrink:0;
+  background:var(--bg-panel);border:1px solid var(--border);
+}
+.topic-head h2{margin:0;font-size:26px;font-weight:800;letter-spacing:-0.3px;}
+.topic-head p{margin:2px 0 0;color:var(--text-dim);font-size:13.5px;}
+.topic-checkbox{
+  margin-left:auto;display:flex;align-items:center;gap:8px;
+  font-family:var(--mono);font-size:12px;color:var(--text-dim);cursor:pointer;
+  user-select:none;flex-shrink:0;
+}
+.topic-checkbox .box{
+  width:20px;height:20px;border-radius:6px;border:1.5px solid var(--border);
+  display:flex;align-items:center;justify-content:center;transition:.2s;
+}
+.topic-checkbox .box.done{background:var(--green);border-color:var(--green);color:#04140c;}
+.topic-checkbox .fav{font-size:17px;color:var(--text-faint);cursor:pointer;transition:.2s;}
+.topic-checkbox .fav.active{color:var(--amber);}
+
+/* ===== Section Blocks (accordion) ===== */
+.block{
+  background:var(--bg-card);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  margin-bottom:14px;
+  overflow:hidden;
+  transition:border-color .2s;
+}
+.block.hl{border-color:var(--cyber-dim);box-shadow:0 0 0 1px var(--cyber-dim), 0 0 20px -6px var(--cyber-glow);}
+.block-head{
+  display:flex;align-items:center;gap:12px;
+  padding:15px 18px;cursor:pointer;user-select:none;
+}
+.block-head .bnum{
+  font-family:var(--mono);font-size:11px;color:var(--cyber-dim);
+  width:22px;flex-shrink:0;
+}
+.block-head .bicon{font-size:16px;flex-shrink:0;}
+.block-head h3{margin:0;font-size:15px;font-weight:700;flex:1;letter-spacing:0.1px;}
+.block-head .chev{color:var(--text-faint);transition:transform .25s;font-size:13px;}
+.block.open .chev{transform:rotate(180deg);color:var(--cyber);}
+.block-body{
+  max-height:0;overflow:hidden;
+  transition:max-height .35s ease;
+}
+.block.open .block-body{max-height:none;}
+.block-inner{padding:2px 20px 22px 52px;color:var(--text);font-size:14px;}
+.block-inner p{margin:0 0 12px;color:var(--text);}
+.block-inner ul,.block-inner ol{margin:0 0 14px;padding-left:20px;}
+.block-inner li{margin-bottom:6px;}
+.block-inner strong{color:var(--cyber);font-weight:700;}
+.block-inner code{
+  background:var(--bg-panel2);border:1px solid var(--border-soft);
+  padding:1px 6px;border-radius:5px;font-family:var(--mono);font-size:12.5px;color:var(--green);
+}
+
+/* ===== ASCII diagram ===== */
+.ascii{
+  background:#020304;border:1px solid var(--border);border-radius:10px;
+  padding:16px 18px;overflow-x:auto;margin:10px 0 16px;
+  font-family:var(--mono);font-size:12.3px;line-height:1.5;color:var(--cyber);
+  white-space:pre;
+}
+
+/* ===== Comparison table ===== */
+.tblwrap{overflow-x:auto;margin:10px 0 16px;border:1px solid var(--border);border-radius:10px;}
+table.cmp{border-collapse:collapse;width:100%;font-size:13px;}
+table.cmp th{
+  background:var(--bg-panel2);color:var(--cyber);text-align:left;
+  padding:10px 14px;font-size:11.5px;text-transform:uppercase;letter-spacing:0.5px;
+  border-bottom:1px solid var(--border);white-space:nowrap;
+}
+table.cmp td{padding:10px 14px;border-bottom:1px solid var(--border-soft);color:var(--text-dim);}
+table.cmp tr:last-child td{border-bottom:none;}
+table.cmp tr:hover td{background:rgba(63,208,255,0.03);color:var(--text);}
+
+/* ===== Reveal / Spoiler ===== */
+.reveal{
+  background:var(--bg-panel);border:1px dashed var(--border);border-radius:9px;
+  padding:10px 14px;margin:8px 0;cursor:pointer;transition:.2s;
+}
+.reveal:hover{border-color:var(--cyber-dim);}
+.reveal .rq{color:var(--text);font-weight:600;font-size:13.5px;}
+.reveal .ra{display:none;margin-top:8px;padding-top:8px;border-top:1px solid var(--border-soft);color:var(--green);font-size:13.5px;}
+.reveal.shown .ra{display:block;}
+.reveal.shown{cursor:default;border-style:solid;}
+.reveal .rhint{float:right;font-size:10.5px;color:var(--text-faint);font-family:var(--mono);}
+
+/* ===== MCQ ===== */
+.mcq{background:var(--bg-panel);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin-bottom:10px;}
+.mcq .mq{font-weight:600;margin-bottom:10px;font-size:13.5px;}
+.mcq .mopt{
+  display:block;width:100%;text-align:left;background:var(--bg-card);
+  border:1px solid var(--border);color:var(--text-dim);
+  padding:9px 12px;border-radius:8px;margin-bottom:7px;cursor:pointer;
+  font-size:13px;transition:.15s;font-family:var(--sans);
+}
+.mcq .mopt:hover{border-color:var(--cyber-dim);color:var(--text);}
+.mcq .mopt.correct{background:rgba(78,230,168,0.12);border-color:var(--green);color:var(--green);}
+.mcq .mopt.wrong{background:rgba(255,107,107,0.1);border-color:var(--red);color:var(--red);}
+.mcq .mexplain{display:none;margin-top:8px;font-size:12.5px;color:var(--text-dim);padding-top:8px;border-top:1px solid var(--border-soft);}
+.mcq.answered .mexplain{display:block;}
+.mcq.answered .mopt{pointer-events:none;}
+
+/* ===== Fill in the blank ===== */
+.fib{background:var(--bg-panel);border:1px solid var(--border);border-radius:10px;padding:12px 16px;margin-bottom:8px;font-size:13.5px;}
+.fib input{
+  background:var(--bg-card);border:1px solid var(--border);color:var(--cyber);
+  padding:4px 8px;border-radius:6px;font-family:var(--mono);width:140px;font-size:13px;
+}
+.fib input.correct{border-color:var(--green);color:var(--green);}
+.fib input.wrong{border-color:var(--red);color:var(--red);}
+.fib button{
+  margin-left:8px;background:var(--bg-card);border:1px solid var(--border);color:var(--text-dim);
+  padding:4px 10px;border-radius:6px;font-size:11px;cursor:pointer;
+}
+.fib button:hover{color:var(--cyber);border-color:var(--cyber-dim);}
+
+/* ===== True False ===== */
+.tf{display:flex;align-items:center;gap:10px;background:var(--bg-panel);border:1px solid var(--border);border-radius:10px;padding:11px 16px;margin-bottom:8px;font-size:13.5px;}
+.tf .tfq{flex:1;}
+.tf button{background:var(--bg-card);border:1px solid var(--border);color:var(--text-dim);padding:5px 12px;border-radius:7px;font-size:12px;cursor:pointer;font-family:var(--mono);}
+.tf button:hover{border-color:var(--cyber-dim);color:var(--text);}
+.tf button.correct{background:rgba(78,230,168,0.15);border-color:var(--green);color:var(--green);}
+.tf button.wrong{background:rgba(255,107,107,0.15);border-color:var(--red);color:var(--red);}
+
+/* ===== Flashcards ===== */
+.fc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin:10px 0 16px;}
+.fc{
+  perspective:1200px;height:130px;cursor:pointer;
+}
+.fc-inner{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d;}
+.fc.flipped .fc-inner{transform:rotateY(180deg);}
+.fc-face{
+  position:absolute;inset:0;backface-visibility:hidden;
+  border-radius:12px;border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;text-align:center;
+  padding:14px;font-size:13px;
+}
+.fc-front{background:var(--bg-panel);color:var(--text);font-weight:600;}
+.fc-back{background:linear-gradient(160deg,rgba(63,208,255,0.1),var(--bg-panel2));color:var(--cyber);transform:rotateY(180deg);font-size:12.5px;}
+.fc-tag{position:absolute;top:6px;right:8px;font-size:9px;color:var(--text-faint);font-family:var(--mono);}
+
+/* ===== Cheat sheet / lists with icons ===== */
+.chk-list{list-style:none;padding:0;margin:0 0 14px;}
+.chk-list li{
+  padding:8px 12px 8px 34px;position:relative;margin-bottom:6px;
+  background:var(--bg-panel);border-radius:8px;font-size:13px;border:1px solid var(--border-soft);
+}
+.chk-list li::before{content:'▸';position:absolute;left:12px;color:var(--cyber);}
+
+.cmd-block{
+  background:#020304;border:1px solid var(--border);border-radius:10px;
+  padding:12px 16px;margin-bottom:8px;font-family:var(--mono);font-size:12.5px;
+  color:var(--green);position:relative;
+}
+.cmd-block .cmt{color:var(--text-faint);display:block;margin-bottom:4px;font-family:var(--sans);font-size:11.5px;}
+
+.callout{
+  border-left:3px solid var(--cyber-dim);background:rgba(63,208,255,0.05);
+  padding:10px 14px;border-radius:0 8px 8px 0;margin:10px 0 16px;font-size:13px;color:var(--text-dim);
+}
+.callout.warn{border-left-color:var(--amber);background:rgba(255,180,84,0.06);}
+.callout.mistake{border-left-color:var(--red);background:rgba(255,107,107,0.06);}
+
+.badge{
+  display:inline-block;font-family:var(--mono);font-size:10px;letter-spacing:0.5px;
+  padding:2px 8px;border-radius:20px;border:1px solid var(--border);color:var(--text-faint);
+  text-transform:uppercase;margin-right:6px;
+}
+
+/* ===== Buttons general ===== */
+.mini-btn{
+  background:var(--bg-panel);border:1px solid var(--border);color:var(--text-dim);
+  padding:6px 12px;border-radius:8px;font-size:11.5px;cursor:pointer;font-family:var(--mono);
+}
+.mini-btn:hover{color:var(--cyber);border-color:var(--cyber-dim);}
+
+/* ===== Floating Buttons ===== */
+#backTop{
+  position:fixed;bottom:26px;right:26px;z-index:150;
+  width:46px;height:46px;border-radius:50%;
+  background:var(--bg-panel);border:1px solid var(--cyber-dim);color:var(--cyber);
+  display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer;
+  opacity:0;pointer-events:none;transition:.3s;box-shadow:0 4px 20px -4px rgba(0,0,0,0.6);
+}
+#backTop.show{opacity:1;pointer-events:auto;}
+#backTop:hover{box-shadow:0 0 20px -2px var(--cyber-glow);}
+
+#shortcutsHint{
+  position:fixed;bottom:26px;left:26px;z-index:150;
+  background:var(--bg-panel);border:1px solid var(--border);border-radius:12px;
+  padding:10px 14px;font-family:var(--mono);font-size:10.5px;color:var(--text-faint);
+  max-width:230px;
+}
+#shortcutsHint b{color:var(--cyber);}
+
+mark{background:rgba(63,208,255,0.35);color:#fff;border-radius:3px;padding:0 2px;}
+
+@media(max-width:980px){
+  #toc{display:none;}
+  #main{padding:20px 16px 100px;}
+  #shortcutsHint{display:none;}
+  #topbar{flex-wrap:wrap;}
+}
+</style>
+</head>
+<body>
+
+<div id="topbar">
+  <div class="brand"><span class="dot"></span> DEVOPS::VAULT</div>
+  <div id="searchWrap">
+    <input id="searchBox" type="text" placeholder="Search notes… (Ctrl+F)" autocomplete="off">
+    <span id="searchCount"></span>
+  </div>
+  <div id="progressMini">
+    <span id="progressPct">0%</span>
+    <div id="progressMiniBar"><div id="progressMiniFill"></div></div>
+  </div>
+  <button class="topbtn" id="pomoBtn">⏱ 25:00</button>
+  <button class="topbtn" id="bookmarkBtn">★ Bookmarks</button>
+  <button class="topbtn" id="expandAllBtn">⇕ Expand All</button>
+</div>
+
+<div id="layout">
+  <nav id="toc">
+    <h4>Contents</h4>
+    <div id="tocList"></div>
+  </nav>
+
+  <main id="main">
+
+    <section id="hero">
+      <h1>DevOps Foundations — Interactive Study Vault</h1>
+      <p class="tag">A complete, offline, self-contained interview-prep notebook covering Virtualization, Cloud Fundamentals, Basic Servers, and CI/CD — built for active recall, spaced repetition, and deep understanding rather than memorization.</p>
+      <div class="hero-stats">
+        <div class="hero-stat"><b>4</b><span>Core Topics</span></div>
+        <div class="hero-stat"><b id="statConcepts">0</b><span>Concepts Covered</span></div>
+        <div class="hero-stat"><b id="statCards">0</b><span>Flashcards</span></div>
+        <div class="hero-stat"><b id="statQs">0</b><span>Practice Questions</span></div>
+        <div class="hero-stat"><b id="statTime">00:00</b><span>Study Timer</span></div>
+      </div>
+    </section>
+
+    <div id="toolsbar">
+      <div class="toolcard">
+        <div class="ticon">🎯</div>
+        <div><div class="tval" id="pomoDisplay">25:00</div><div class="tlabel">Pomodoro Focus</div></div>
+        <button id="pomoToggle">Start</button>
+      </div>
+      <div class="toolcard">
+        <div class="ticon">⏳</div>
+        <div><div class="tval" id="stopwatchDisplay">00:00:00</div><div class="tlabel">Study Timer</div></div>
+        <button id="stopwatchToggle">Start</button>
+      </div>
+      <div class="toolcard">
+        <div class="ticon">✅</div>
+        <div><div class="tval" id="progressBig">0%</div><div class="tlabel">Completion</div></div>
+        <button id="resetProgress">Reset</button>
+      </div>
+      <div class="toolcard">
+        <div class="ticon">⭐</div>
+        <div><div class="tval" id="favCount">0</div><div class="tlabel">Bookmarked</div></div>
+        <button id="viewFavs">View</button>
+      </div>
+    </div>
+
+    <div id="topicsContainer"></div>
+
+    <section class="topic-section" id="finalCheat" style="scroll-margin-top:70px;">
+      <div class="topic-head">
+        <div class="ticon-big" style="background:rgba(63,208,255,0.08);border-color:var(--cyber-dim);">📋</div>
+        <div><h2>Master Cheat Sheet</h2><p>Everything on one page — for the night before the interview.</p></div>
+      </div>
+      <div id="masterCheatBody"></div>
+    </section>
+
+  </main>
+</div>
+
+<div id="shortcutsHint">
+  <b>SPACE</b> reveal answer &nbsp;·&nbsp; <b>→</b> next topic &nbsp;·&nbsp; <b>←</b> prev topic &nbsp;·&nbsp; <b>Ctrl+F</b> search
+</div>
+<button id="backTop" title="Back to top">↑</button>
+
+<script>
+const DATA = [{
+id:"virtualization", title:"Virtualization", icon:"🖥️", accent:"#3fd0ff",
+subtitle:"Hypervisors · VMs · Containers · Docker vs VM · Snapshots · Isolation",
+
+beginner:`Virtualization is the technique of creating a <strong>software-based (virtual) version</strong> of something that would normally be physical — a server, a storage device, an operating system, or even a network. Instead of one operating system owning an entire physical machine, virtualization lets you split that one machine into many independent-feeling machines, or combine many physical machines into one giant pool of resources. The core idea beginners must lock in: <strong>virtualization separates "what software thinks it's running on" from "what it's actually running on."</strong> A guest OS believes it has its own dedicated CPU, RAM, and disk — in reality, a thin control layer called a <strong>hypervisor</strong> is quietly sharing real hardware between many guests.`,
+
+detailed:[
+ `At the center of virtualization is the <strong>hypervisor</strong> (also called a Virtual Machine Monitor, VMM). It sits between physical hardware and one or more <strong>guest operating systems</strong>, and its job is to intercept and translate the guest's hardware requests (CPU instructions, memory access, disk I/O, network packets) so that each guest believes it owns the hardware exclusively, while in truth the hypervisor is scheduling and multiplexing real resources across all guests.`,
+ `Hypervisors come in two families. A <strong>Type 1 (bare-metal) hypervisor</strong> installs directly on the physical hardware with no host OS underneath it — examples: VMware ESXi, Microsoft Hyper-V, Xen, KVM (technically a kernel module that turns Linux itself into a Type 1 hypervisor). Because there's no general-purpose OS in between, Type 1 hypervisors are faster, more secure, and are what every serious data center and cloud provider (AWS, Azure, GCP) runs on. A <strong>Type 2 (hosted) hypervisor</strong> runs as an application on top of a normal host OS — examples: VirtualBox, VMware Workstation, Parallels. It's easier to install (it's "just an app") and great for developers running a VM on their laptop, but it pays a performance tax because every hardware call passes through the host OS first.`,
+ `A <strong>Virtual Machine (VM)</strong> is a complete emulation of a physical computer: it has its own virtual CPU, virtual RAM, virtual disk (a big file on the host, e.g. a .vmdk or .vhdx), and its own full guest operating system kernel. Because each VM carries a full OS, VMs are heavy (gigabytes), slow to boot (minutes), but extremely strongly isolated — a crash or compromise inside one VM's kernel cannot touch another VM's kernel.`,
+ `A <strong>Container</strong> takes a fundamentally different approach: instead of virtualizing hardware, it virtualizes the <strong>operating system</strong> itself. All containers on a host share the same underlying host kernel, and are isolated from each other using Linux kernel features called <strong>namespaces</strong> (isolate what a process can *see* — its own process IDs, network interfaces, mount points, hostname) and <strong>cgroups</strong> (control what a process can *use* — CPU shares, memory limits, disk I/O limits). Because there's no second kernel to boot, containers start in milliseconds and are megabytes instead of gigabytes — but isolation is weaker than a VM's, because a kernel-level vulnerability could theoretically be exploited across containers.`,
+ `<strong>Docker</strong> is the most popular container runtime/tooling ecosystem. A Docker <strong>image</strong> is a read-only, layered filesystem snapshot (built from a Dockerfile) containing your application plus every dependency it needs. A Docker <strong>container</strong> is a running instance of that image with a thin writable layer on top. Because the image bundles the exact same dependencies every time, "it works on my machine" problems mostly disappear.`,
+ `<strong>Snapshots</strong> capture the exact state of a VM (disk, memory, sometimes CPU state) at a point in time, so you can instantly roll back if an upgrade or experiment goes wrong. Snapshots are commonly used before risky changes (patching, config edits) and are NOT a substitute for real backups, since snapshot chains live on the same host/storage and can balloon in size or corrupt the parent disk if kept too long.`,
+ `<strong>Resource allocation</strong> in virtualization means deciding how much vCPU, RAM, storage IOPS, and network bandwidth each VM/container is entitled to. This can be <strong>reserved</strong> (guaranteed minimum), <strong>limited</strong> (hard maximum), or <strong>shared</strong> via proportional weights so that idle guests let busy guests borrow spare capacity — this is how hypervisors achieve high consolidation ratios (e.g. 20 VMs safely sharing hardware sized for 8, because they rarely peak simultaneously).`,
+ `<strong>Isolation</strong> is the security and stability boundary between two virtualized workloads. VM isolation happens at the hardware-emulation layer (hardware-assisted virtualization via Intel VT-x / AMD-V) and is considered very strong — the industry standard for running mutually-untrusted workloads (this is literally how public clouds keep different customers' VMs safe on the same physical server). Container isolation happens at the kernel layer and is lighter-weight but weaker, which is why untrusted multi-tenant container workloads are often additionally wrapped in a lightweight VM (e.g. AWS Firecracker, gVisor) for "VM-grade isolation with container-grade speed."`
+],
+
+analogy:`Think of a physical server as <strong>one big house</strong>. A <strong>Type 1 hypervisor</strong> is like a professional property developer who buys the empty plot and builds several fully independent apartments from scratch, each with its own foundation, plumbing, and walls (own kernel) — that's a <strong>VM</strong>. A <strong>Type 2 hypervisor</strong> is like a homeowner who already lives in the house and builds a granny-flat inside one room using a app/plugin, which is simpler to set up but shares the house's main structure. A <strong>container</strong>, by contrast, is like renting separate <strong>furnished rooms inside the same apartment</strong> — the plumbing and electrical wiring (the kernel) is shared by everyone, but each room has its own locked door, its own furniture, and can't see into the other rooms. Rooms are cheap and fast to set up (containers), while whole apartments are expensive but nobody can accidentally burn down someone else's apartment if your room catches fire (VMs).`,
+
+ascii:`PHYSICAL SERVER (VM MODEL)              PHYSICAL SERVER (CONTAINER MODEL)
++----------------------------+          +----------------------------+
+|  App A  |  App B  |  App C |          |  App A  |  App B  |  App C |
+|---------|---------|--------|          |---------|---------|--------|
+| Guest OS| Guest OS| Guest  |          |  Container Runtime (Docker) |
+|---------|---------|--------|          |----------------------------|
+|      HYPERVISOR (Type 1)   |          |        Host OS Kernel      |
+|----------------------------|          |----------------------------|
+|      Physical Hardware     |          |      Physical Hardware     |
++----------------------------+          +----------------------------+
+  each App has its OWN kernel            all Apps SHARE one kernel
+  strong isolation, heavy, slow boot     lighter isolation, light, fast boot`,
+
+cmpTable:{
+ title:"VM vs Container vs Type 1 vs Type 2",
+ headers:["Aspect","Virtual Machine","Container","Type 1 Hypervisor","Type 2 Hypervisor"],
+ rows:[
+  ["Runs on","Hypervisor","Host OS kernel (shared)","Bare metal","Host OS"],
+  ["Boot time","Minutes","Milliseconds","N/A (always on)","N/A"],
+  ["Size","GBs (full OS)","MBs (app + libs)","Small footprint","Installed as an app"],
+  ["Isolation strength","Very strong (own kernel)","Moderate (shared kernel)","Strongest (no host OS)","Weaker (extra layer)"],
+  ["Performance overhead","Higher","Very low","Lowest","Higher"],
+  ["Typical use","Legacy apps, strong multi-tenant isolation","Microservices, CI/CD, cloud-native apps","Data centers, cloud providers","Dev laptops, testing, labs"],
+  ["Examples","VMware, Hyper-V VM, KVM VM","Docker, containerd, Podman","ESXi, Hyper-V, KVM, Xen","VirtualBox, VMware Workstation"]
+ ]
+},
+
+interview:[
+ {q:"What is the fundamental architectural difference between a VM and a container?",a:"A VM virtualizes hardware and runs a full separate guest OS kernel per instance; a container virtualizes the operating system and shares the host kernel across all containers, isolating processes with namespaces and limiting resources with cgroups."},
+ {q:"Why do cloud providers like AWS/Azure/GCP use Type 1 hypervisors instead of Type 2?",a:"Type 1 hypervisors run directly on bare metal with no general-purpose host OS in the path, giving lower latency, higher performance, a smaller attack surface, and stronger isolation — essential for safely running thousands of untrusted customer VMs per physical host."},
+ {q:"If containers share a kernel, how are they isolated from each other at all?",a:"Via two Linux kernel features: namespaces (isolate what a process can see, e.g. PID, network, mount, hostname namespaces) and cgroups (control what resources a process can consume, e.g. CPU and memory limits)."},
+ {q:"Why is a VM snapshot not a backup strategy?",a:"A snapshot typically lives on the same storage/host as the original disk, only records changes since it was taken (a delta), can degrade performance and grow unbounded if kept too long, and offers no protection if the underlying storage or host fails entirely — a real backup must be independent, versioned, and stored elsewhere."},
+ {q:"What hardware feature makes modern virtualization performant?",a:"Hardware-assisted virtualization extensions — Intel VT-x and AMD-V — let the CPU trap and handle privileged guest instructions directly in hardware instead of software emulation, dramatically reducing overhead."},
+ {q:"Give a real scenario where you'd choose a VM over a container.",a:"Running a legacy Windows application that needs its own full OS and kernel-level drivers, or any workload requiring strict multi-tenant security isolation between mutually untrusted parties (e.g. hosting different customers' workloads on shared hardware)."}
+],
+
+mcq:[
+ {q:"Which hypervisor type runs directly on physical hardware without a host OS?",opts:["Type 2","Type 1","Container Engine","Guest OS"],correct:1,explain:"Type 1 (bare-metal) hypervisors like ESXi, Hyper-V, and KVM install directly on hardware — this is what powers virtually all production data centers and public clouds."},
+ {q:"What Linux kernel feature limits how much CPU/memory a container can use?",opts:["Namespaces","cgroups","Hypervisor","Snapshot"],correct:1,explain:"cgroups (control groups) enforce resource limits; namespaces control visibility/isolation, not resource caps."},
+ {q:"Which of these is the LIGHTEST-weight virtualization approach?",opts:["Type 1 hypervisor VM","Type 2 hypervisor VM","Container","Physical server"],correct:2,explain:"Containers share the host kernel and skip booting a second OS entirely, making them the lightest and fastest to start."},
+ {q:"A Docker image's writable layer is added when...",opts:["The image is built","A container is started from the image","The Dockerfile is written","The host boots"],correct:1,explain:"The image itself is read-only layers; Docker adds a thin writable layer on top only when you actually run a container from it."},
+ {q:"Which is generally considered stronger isolation for running mutually untrusted workloads?",opts:["Containers","VMs","Both are identical","Neither provides isolation"],correct:1,explain:"VMs isolate at the hardware-emulation layer with separate kernels, which is stronger than the shared-kernel isolation containers rely on."}
+],
+
+fib:[
+ {text:"A hypervisor that installs directly on bare metal with no host OS is called a Type ___ hypervisor.",ans:"1"},
+ {text:"The two Linux kernel primitives that isolate and limit containers are namespaces and ___.",ans:"cgroups"},
+ {text:"A read-only, layered filesystem used to launch Docker containers is called a Docker ___.",ans:"image"},
+ {text:"VirtualBox and VMware Workstation are examples of Type ___ hypervisors.",ans:"2"}
+],
+
+tf:[
+ {q:"Containers share the host operating system's kernel.",ans:true,explain:"True — this is exactly what makes them lighter than VMs, and also why isolation is comparatively weaker."},
+ {q:"A VM snapshot is a complete, independent backup of your data.",ans:false,explain:"False — snapshots typically depend on the original disk/host and are not a substitute for real, independently-stored backups."},
+ {q:"Type 2 hypervisors generally offer better raw performance than Type 1.",ans:false,explain:"False — Type 1 hypervisors run on bare metal without a host OS layer in the way, so they are faster and more efficient."},
+ {q:"Docker containers each run their own full guest OS kernel.",ans:false,explain:"False — this is the VM model. Containers share the host kernel."}
+],
+
+flash:[
+ {f:"Hypervisor",b:"Software layer that creates & manages virtual machines by sharing physical hardware among guests."},
+ {f:"Type 1 Hypervisor",b:"Bare-metal hypervisor, no host OS beneath it (ESXi, Hyper-V, KVM, Xen)."},
+ {f:"Type 2 Hypervisor",b:"Hosted hypervisor running as an app on top of a host OS (VirtualBox, VMware Workstation)."},
+ {f:"Namespaces",b:"Linux kernel feature that isolates what a process can SEE (PID, network, mount, etc.)."},
+ {f:"cgroups",b:"Linux kernel feature that limits what resources a process can USE (CPU, memory, I/O)."},
+ {f:"Docker Image",b:"Read-only, layered template used to create running containers."},
+ {f:"Snapshot",b:"Point-in-time capture of a VM's disk/memory state for quick rollback — not a real backup."},
+ {f:"Isolation",b:"The security/stability boundary preventing one workload from affecting another."}
+],
+
+memory:[
+ `<strong>"1 for 1 kernel, 2 for a helper"</strong> — Type 1 = bare metal, no helper OS. Type 2 = needs a "helper" host OS underneath.`,
+ `<strong>VM = Villa (own foundation & walls)</strong>, <strong>Container = Condo room (shared building)</strong> — villas are isolated but expensive; condo rooms are cheap but share infrastructure.`,
+ `Remember cgroups vs namespaces with: <strong>"Namespaces = Notice (what you can see), cGroups = Cap (what you can consume)."</strong>`
+],
+
+mistakes:[
+ `Thinking containers are "lightweight VMs" — they are architecturally different; containers don't virtualize hardware at all, they share a kernel.`,
+ `Treating snapshots as backups and discovering too late that the parent disk was corrupted or the host was lost entirely.`,
+ `Assuming Type 2 hypervisors are fine for production — they're intended for local development/testing, not for hosting production workloads at scale.`,
+ `Forgetting that container isolation is weaker than VM isolation — running fully untrusted multi-tenant workloads in bare containers without an added sandboxing layer (e.g. gVisor, Firecracker) is a real security risk.`
+],
+
+commands:[
+ {cmd:"docker run -d -p 8080:80 nginx", desc:"Run an nginx container in the background, mapping host port 8080 to container port 80."},
+ {cmd:"docker ps", desc:"List running containers."},
+ {cmd:"docker images", desc:"List locally downloaded Docker images."},
+ {cmd:"docker exec -it <container> bash", desc:"Open an interactive shell inside a running container."},
+ {cmd:"docker stop <container> && docker rm <container>", desc:"Stop and remove a container."},
+ {cmd:"VBoxManage snapshot \"VM_NAME\" take \"snap1\"", desc:"Take a VirtualBox VM snapshot from the command line."},
+ {cmd:"virsh list --all", desc:"List all VMs (running and stopped) under a KVM/libvirt hypervisor."}
+],
+
+cheat:[
+ "Type 1 = bare metal (production, data centers). Type 2 = hosted app (dev laptops).",
+ "VM = own kernel, strong isolation, heavy, slow boot.",
+ "Container = shared kernel, lighter isolation, tiny, boots in ms.",
+ "Namespaces isolate visibility; cgroups limit resource usage.",
+ "Snapshots ≠ backups. They are for quick rollback, not disaster recovery.",
+ "Hardware-assisted virtualization (Intel VT-x / AMD-V) is what makes modern virtualization fast.",
+ "Docker image = template (read-only). Docker container = running instance (+ writable layer)."
+],
+
+summary:`Virtualization decouples software from physical hardware. Hypervisors (Type 1 bare-metal, Type 2 hosted) create Virtual Machines that each run a full isolated guest OS on emulated hardware — strong isolation, heavier footprint. Containers instead virtualize the OS layer itself, sharing the host kernel but isolating processes via namespaces and cgroups — lighter, faster, slightly weaker isolation. Snapshots give fast rollback but are not backups. Resource allocation and isolation strategy are the two levers every DevOps engineer tunes when deciding how to pack workloads onto shared hardware.`,
+
+examNotes:[
+ "Be ready to draw the VM-stack vs container-stack diagram from memory.",
+ "Know exactly which two kernel features make containers work: namespaces + cgroups.",
+ "Be able to justify, with a real example, when you'd pick a VM over a container and vice versa.",
+ "Remember: hardware-assisted virtualization (VT-x/AMD-V) is the reason modern hypervisors are fast."
+],
+
+definitions:[
+ {term:"Hypervisor", def:"Software that creates and manages virtual machines by abstracting and sharing physical hardware."},
+ {term:"Guest OS", def:"The operating system running inside a virtual machine."},
+ {term:"Namespace", def:"Kernel feature isolating what a container process can see (PIDs, network, mounts, hostname)."},
+ {term:"cgroup", def:"Kernel feature limiting how much CPU, memory, or I/O a process/container can consume."},
+ {term:"Snapshot", def:"A saved point-in-time state of a VM's disk/memory for fast rollback."}
+],
+
+keypoints:[
+ "Virtualization separates what software believes it's running on from what it actually runs on.",
+ "Type 1 hypervisors = bare metal = production. Type 2 = hosted = development.",
+ "VMs virtualize hardware (own kernel); containers virtualize the OS (shared kernel).",
+ "Isolation strength: VM > sandboxed container (gVisor/Firecracker) > plain container.",
+ "Resource allocation can be reserved, limited, or shared/burstable."
+],
+
+scenario:{
+ setup:"Your team needs to run 200 microservices for a SaaS product with fast deploys and high server density, AND a single legacy Windows accounting app that must stay fully isolated for compliance reasons.",
+ question:"How would you architect the virtualization strategy for both workloads, and why?",
+ answer:"Run the 200 microservices as containers (e.g. via Kubernetes on Docker/containerd) — they need fast scaling, small footprint, and high density, and don't require strict multi-tenant isolation from each other. Run the legacy Windows accounting app as a dedicated VM on a Type 1 hypervisor (e.g. Hyper-V or ESXi) — it needs its own full OS/kernel, strong isolation for compliance, and doesn't need to scale horizontally like the microservices do. This mixed strategy (VMs for strong-isolation/legacy workloads, containers for cloud-native/scalable workloads) is extremely common in real enterprises."
+}
+}
+,
+{
+id:"cloud", title:"Cloud Fundamentals", icon:"☁️", accent:"#7c5cff",
+subtitle:"IaaS/PaaS/SaaS · Public/Private/Hybrid · Elasticity · HA · Shared Responsibility",
+
+beginner:`Cloud computing means renting <strong>compute, storage, networking, and higher-level services</strong> from a provider over the internet, on demand, instead of buying and running your own physical servers. You pay for what you use, you can scale up or down within minutes, and someone else (the provider) handles the physical hardware, power, cooling, and a huge chunk of the security burden. The three defining traits every beginner should memorize are: <strong>on-demand self-service</strong> (spin resources up without calling a human), <strong>elasticity</strong> (scale automatically with demand), and <strong>pay-as-you-go</strong> pricing.`,
+
+detailed:[
+ `<strong>Deployment models</strong> describe who owns and who can use the cloud infrastructure. A <strong>Public Cloud</strong> (AWS, Azure, GCP) is owned by a third-party provider and shared across many customers (multi-tenant) over the public internet — cheapest and fastest to start, least control. A <strong>Private Cloud</strong> is dedicated to a single organization, either on-premises or hosted, giving maximum control and often required for strict compliance — but it's expensive and the org still owns the operational burden. A <strong>Hybrid Cloud</strong> combines public + private, letting workloads move between them (e.g. keep sensitive data on-prem, burst extra compute into the public cloud during traffic spikes). <strong>Multi-Cloud</strong> means deliberately using two or more public cloud providers (e.g. AWS + GCP) to avoid vendor lock-in, get best-of-breed services, or meet regulatory/redundancy needs — distinct from hybrid, which is about public+private, not public+public.`,
+ `<strong>Service models</strong> describe how much of the stack the provider manages for you versus what you manage yourself. <strong>IaaS (Infrastructure as a Service)</strong> — you rent raw virtual machines, storage, and networking (e.g. AWS EC2, Azure VMs); you manage the OS upward. <strong>PaaS (Platform as a Service)</strong> — you just push code; the provider manages OS, runtime, and scaling for you (e.g. Heroku, AWS Elastic Beanstalk, Google App Engine). <strong>SaaS (Software as a Service)</strong> — you just use a finished application through a browser; the provider manages literally everything (e.g. Gmail, Salesforce, Slack).`,
+ `<strong>Elasticity</strong> is the automatic, near-real-time ability to add or remove resources as demand changes — e.g. auto-scaling groups that spin up more web servers during a traffic spike and remove them once traffic drops, so you only pay for what you actually need at that moment. <strong>Scalability</strong> is the broader, more general capability of a system to handle growth — it can be <strong>vertical</strong> (scale up: bigger server, more CPU/RAM on one machine) or <strong>horizontal</strong> (scale out: add more machines). Elasticity is scalability that happens automatically and reversibly; plain scalability might be a manual, one-way resize.`,
+ `A cloud provider's global infrastructure is organized into <strong>Regions</strong> — large, geographically separate areas (e.g. us-east-1, eu-west-1) chosen for latency, data residency/compliance, and disaster recovery. Each Region contains multiple <strong>Availability Zones (AZs)</strong> — physically distinct data centers within that region, each with independent power, cooling, and networking, but connected by low-latency links. Spreading an application across multiple AZs means one data center catching fire doesn't take your whole application down.`,
+ `<strong>Fault Tolerance</strong> is a system's ability to keep working correctly even when a component fails — usually achieved through redundancy (e.g. duplicate components that instantly take over) so users notice zero disruption. <strong>High Availability (HA)</strong> is the broader design goal of minimizing downtime (often expressed as "nines" of uptime, e.g. 99.99%) through redundancy, failover, load balancing, and health checks — fault tolerance is one of the tools used to achieve high availability, but HA also includes things like automatic failover and monitoring/alerting.`,
+ `The <strong>Shared Responsibility Model</strong> defines exactly which security and operational tasks belong to the cloud provider versus the customer — and this split shifts depending on the service model. The provider is always responsible for the <strong>security OF the cloud</strong> (physical data centers, host hardware, network infrastructure, hypervisor). The customer is always responsible for <strong>security IN the cloud</strong> — but how much that includes depends on the model: in IaaS you patch the guest OS, configure firewalls, and manage IAM; in PaaS the provider patches the OS/runtime but you still own your application code and data security; in SaaS you mostly just manage your users' access and data classification, since the provider owns everything else. The single most common real-world cloud security failure is a customer misunderstanding this line — e.g. assuming AWS secures your S3 bucket permissions when that is 100% the customer's job.`
+],
+
+analogy:`Think of cloud service models like getting food. <strong>IaaS</strong> is like renting a fully-equipped kitchen — you still have to cook, clean, and manage groceries yourself, but the stove, fridge, and gas line are provided. <strong>PaaS</strong> is like a meal-kit subscription — the ingredients (runtime, dependencies) are already prepped and portioned; you just "cook" (deploy code) without worrying about the shopping. <strong>SaaS</strong> is like ordering from a restaurant — you just eat (use the app); everything from the kitchen to the waiter is someone else's job. For <strong>Availability Zones</strong>: think of a Region as a city, and AZs as different neighborhoods with their own independent power grids — if one neighborhood loses power, the others keep running, so a smart business (your app) keeps a branch in more than one neighborhood.`,
+
+ascii:`REGION: us-east-1
++-----------------------------------------------------------+
+|   AZ-1a               AZ-1b               AZ-1c            |
+|  +--------+          +--------+          +--------+        |
+|  | Web    |          | Web    |          | Web    |        |
+|  | Server |          | Server |          | Server |        |
+|  +--------+          +--------+          +--------+        |
+|      \\                  |                  /                |
+|       \\_________  LOAD BALANCER  _________/                 |
+|                       |                                     |
+|                  +-----------+                              |
+|                  |  Database | (Primary + Replica across AZ)|
+|                  +-----------+                              |
++-----------------------------------------------------------+
+   One AZ can fail completely -> traffic auto-shifts -> zero downtime`,
+
+cmpTable:{
+ title:"IaaS vs PaaS vs SaaS — Who Manages What",
+ headers:["Layer","IaaS","PaaS","SaaS"],
+ rows:[
+  ["Application / Data","You","You","Provider"],
+  ["Runtime","You","Provider","Provider"],
+  ["OS","You","Provider","Provider"],
+  ["Virtualization","Provider","Provider","Provider"],
+  ["Servers / Storage / Networking","Provider","Provider","Provider"],
+  ["Example","AWS EC2, Azure VM","Heroku, App Engine","Gmail, Salesforce"],
+  ["You control most when...","You need OS-level flexibility","You just want to deploy code","You just want to use the app"]
+ ]
+},
+
+interview:[
+ {q:"Explain the difference between elasticity and scalability.",a:"Scalability is a system's general capability to handle growth (vertically or horizontally, often planned/manual). Elasticity is the automatic, near-real-time scaling up AND down in response to live demand, so you only pay for what you use at that moment — elasticity is essentially automated, reversible scalability."},
+ {q:"What is the difference between a Region and an Availability Zone?",a:"A Region is a large geographic area containing multiple data centers; an Availability Zone is one or more physically distinct, independently powered/cooled data centers inside that region. You deploy across multiple AZs within a region for high availability."},
+ {q:"Under the Shared Responsibility Model, who is responsible for patching the guest OS in an IaaS EC2 instance?",a:"The customer. In IaaS the provider secures the physical infrastructure and hypervisor, but the customer is responsible for the guest OS, its patches, firewall/security group configuration, and IAM."},
+ {q:"What's the practical difference between hybrid cloud and multi-cloud?",a:"Hybrid cloud combines private (on-prem/dedicated) infrastructure with a public cloud, letting workloads move between them. Multi-cloud means using two or more separate public cloud providers together, typically to avoid vendor lock-in or leverage best-of-breed services — it doesn't necessarily involve any private infrastructure at all."},
+ {q:"How does high availability differ from fault tolerance?",a:"Fault tolerance means the system keeps working correctly through a failure with zero or near-zero disruption, usually via redundant components. High availability is the broader goal (minimizing overall downtime, often measured in 'nines') achieved through a combination of fault tolerance, failover automation, load balancing, and monitoring."},
+ {q:"Why would a company deliberately choose multi-cloud despite the added complexity?",a:"To avoid vendor lock-in, negotiate better pricing, meet regulatory requirements demanding data residency across providers, use each provider's unique strengths (e.g. GCP for BigQuery analytics, AWS for breadth of services), and add resilience against a single provider's outage."}
+],
+
+mcq:[
+ {q:"Which service model gives you the LEAST management responsibility?",opts:["IaaS","PaaS","SaaS","On-premises"],correct:2,explain:"SaaS hands you a finished application — the provider manages infrastructure, runtime, and the app itself; you just use it."},
+ {q:"Auto Scaling Groups that add/remove EC2 instances based on live CPU load are an example of...",opts:["Vertical scaling","Elasticity","High availability only","The shared responsibility model"],correct:1,explain:"Elasticity is exactly this automatic, demand-driven scale up/down behavior."},
+ {q:"Which of these is a Multi-Cloud strategy?",opts:["Using AWS EC2 and AWS S3 together","Using an on-prem data center plus AWS","Using AWS and Google Cloud together for different workloads","Using two AWS Availability Zones"],correct:2,explain:"Multi-cloud specifically means using two or more separate public cloud providers together."},
+ {q:"In the Shared Responsibility Model, who ALWAYS secures the physical data center?",opts:["The customer","The cloud provider","A third-party auditor","Nobody — it's automatic"],correct:1,explain:"Security OF the cloud (physical hardware, facilities, host infrastructure) is always the provider's job, regardless of service model."},
+ {q:"An Availability Zone is best described as...",opts:["A single server rack","A geographically separate data center within a region with independent power/cooling","A billing boundary","A type of load balancer"],correct:1,explain:"AZs are physically distinct, independently powered data centers within one region."}
+],
+
+fib:[
+ {text:"Renting raw virtual machines and managing your own OS upward is called ___ (three-letter acronym).",ans:"IaaS"},
+ {text:"A region contains multiple physically separate data centers called Availability ___.",ans:"Zones"},
+ {text:"The automatic, real-time ability to add or remove resources based on demand is called ___.",ans:"elasticity"},
+ {text:"Using AWS and Azure together deliberately is called a ___ strategy.",ans:"multi-cloud"}
+],
+
+tf:[
+ {q:"In SaaS, the customer is responsible for patching the operating system.",ans:false,explain:"False — in SaaS the provider manages everything below the application, including the OS."},
+ {q:"Multi-cloud and hybrid cloud mean the exact same thing.",ans:false,explain:"False — hybrid = public + private; multi-cloud = two or more public providers."},
+ {q:"Fault tolerance is one of the techniques used to achieve high availability.",ans:true,explain:"True — HA is the broader goal; fault tolerance (redundancy) is one mechanism among several used to get there."},
+ {q:"Vertical scaling means adding more machines to a system.",ans:false,explain:"False — that's horizontal scaling. Vertical scaling means making one machine bigger (more CPU/RAM)."}
+],
+
+flash:[
+ {f:"IaaS",b:"Infrastructure as a Service — you rent raw compute/storage/network, manage OS upward. E.g. AWS EC2."},
+ {f:"PaaS",b:"Platform as a Service — provider manages OS & runtime, you just deploy code. E.g. Heroku."},
+ {f:"SaaS",b:"Software as a Service — fully finished application, you just use it. E.g. Gmail."},
+ {f:"Elasticity",b:"Automatic real-time scaling up AND down based on live demand."},
+ {f:"Region",b:"A large geographic area containing multiple Availability Zones."},
+ {f:"Availability Zone",b:"An independently powered/cooled data center within a region."},
+ {f:"Shared Responsibility Model",b:"Defines which security tasks belong to the provider vs the customer, split by service model."},
+ {f:"Hybrid Cloud",b:"Combination of private/on-prem infrastructure with public cloud."},
+ {f:"Multi-Cloud",b:"Deliberate use of 2+ public cloud providers together."}
+],
+
+memory:[
+ `<strong>"I Plan Software"</strong> to remember the service model order top to bottom of control: IaaS (Infrastructure) → PaaS (Platform) → SaaS (Software) — you give up more control as you move right.`,
+ `<strong>"Region = City, AZ = Neighborhood"</strong> — spread across neighborhoods so one blackout doesn't kill the whole city's operations.`,
+ `<strong>"Elastic band snaps back"</strong> — elasticity means scaling BOTH up and down automatically, not just up.`,
+], 
+
+mistakes:[
+ `Confusing hybrid cloud (public+private) with multi-cloud (public+public) — these are tested constantly in interviews.`,
+ `Assuming the cloud provider secures your data by default in IaaS — misconfigured S3 buckets/security groups are consistently the #1 real-world cloud breach cause, and that's 100% the customer's shared-responsibility job.`,
+ `Using "scalability" and "elasticity" interchangeably — elasticity implies automatic AND reversible; plain scalability doesn't require either.`,
+ `Deploying an entire application inside a single Availability Zone and calling it "highly available" — true HA requires spreading critical components across multiple AZs (and often multiple regions).`
+],
+
+commands:[
+ {cmd:"aws ec2 describe-availability-zones --region us-east-1", desc:"List Availability Zones within a region using the AWS CLI."},
+ {cmd:"aws autoscaling describe-auto-scaling-groups", desc:"Inspect Auto Scaling Group configuration (elasticity in action)."},
+ {cmd:"az account list-locations", desc:"List Azure regions using the Azure CLI."},
+ {cmd:"gcloud compute regions list", desc:"List Google Cloud regions using the gcloud CLI."}
+],
+
+cheat:[
+ "IaaS = you manage OS up. PaaS = you manage app/code only. SaaS = you manage nothing but usage.",
+ "Region = geography. AZ = independent data center inside a region.",
+ "Elasticity = automatic scaling, both directions. Scalability = general capacity to grow.",
+ "Hybrid = public + private. Multi-cloud = public + public (2+ providers).",
+ "Shared Responsibility: Provider secures OF the cloud. Customer secures IN the cloud (scope shifts by service model).",
+ "HA = broad uptime goal. Fault tolerance = a mechanism (redundancy) used to achieve HA."
+],
+
+summary:`Cloud computing rents compute/storage/network on demand with elasticity and pay-as-you-go pricing. Deployment models (public/private/hybrid/multi-cloud) decide ownership and mixing; service models (IaaS/PaaS/SaaS) decide how much of the stack you manage. Regions and Availability Zones give geographic and physical redundancy, which — combined with fault-tolerant, redundant design — produces high availability. The Shared Responsibility Model is the security contract that tells you exactly where the provider's job ends and yours begins, and it shifts depending on which service model you're using.`,
+
+examNotes:[
+ "Draw the IaaS/PaaS/SaaS 'stack of layers' table from memory — know exactly which layer flips from 'you' to 'provider' at each tier.",
+ "Be crystal clear on hybrid vs multi-cloud — this is a classic trick interview question.",
+ "Practice explaining the Shared Responsibility Model with a concrete example (e.g. S3 bucket misconfiguration).",
+ "Know that AZs, not just Regions, are the unit of fault isolation within a cloud provider's infrastructure."
+],
+
+definitions:[
+ {term:"Elasticity", def:"Automatic, near-real-time scaling of resources up or down based on current demand."},
+ {term:"Availability Zone", def:"An independently powered and cooled data center within a cloud region."},
+ {term:"Shared Responsibility Model", def:"The security/operational split between cloud provider and customer, which varies by service model."},
+ {term:"Multi-Cloud", def:"Deliberate simultaneous use of two or more public cloud providers."},
+ {term:"High Availability", def:"System design goal of minimizing downtime via redundancy, failover, and monitoring."}
+],
+
+keypoints:[
+ "IaaS/PaaS/SaaS = decreasing customer management responsibility.",
+ "Public/Private/Hybrid/Multi-cloud = different ownership & mixing strategies.",
+ "Elasticity = automatic + reversible; scalability = general capacity, can be manual.",
+ "Region > Availability Zone in hierarchy; spread workloads across AZs for resilience.",
+ "Shared Responsibility Model boundary always shifts based on the service model in use."
+],
+
+scenario:{
+ setup:"A fintech startup must keep customer financial records on infrastructure they fully control for regulatory reasons, but wants to burst extra compute into the public cloud during month-end reporting spikes, and doesn't want to be locked into one vendor long-term.",
+ question:"What cloud deployment strategy fits, and what should they double-check regarding security?",
+ answer:"This calls for a Hybrid Cloud strategy: keep the regulated financial data on private/on-prem infrastructure, and burst the month-end batch-processing workload into a public cloud provider's elastic compute (auto-scaling) during peak periods. To avoid long-term lock-in they might also design their burst workloads to be portable across providers (a step toward multi-cloud). They must carefully review the Shared Responsibility Model for whatever public cloud service they burst into — e.g. if using IaaS VMs, they remain responsible for OS hardening, network security groups, and IAM even though the provider secures the physical hardware."
+}
+}
+,
+{
+id:"servers", title:"Basic Servers", icon:"🌐", accent:"#4ee6a8",
+subtitle:"Client-Server · Web/App/DB Servers · Nginx · Apache · DNS · HTTP/S · Load Balancers",
+
+beginner:`Almost everything on the internet runs on the <strong>client-server model</strong>: a <strong>client</strong> (your browser, phone app) sends a request, and a <strong>server</strong> (a computer running specialized software, always on, always listening) sends back a response. A "server" is really just a program listening on a network <strong>port</strong>, waiting for requests it knows how to answer — a web server answers HTTP requests for web pages, a database server answers query requests for data, an application server runs your business logic. Understanding servers means understanding this repeating pattern: request in, process, response out.`,
+
+detailed:[
+ `The <strong>Client-Server Model</strong> splits responsibilities: clients initiate requests and render results; servers store data/logic and respond to many clients concurrently. This is opposed to peer-to-peer models where every node is both client and server. Most modern web architecture (browser → web server → app server → database server) is a chain of client-server relationships.`,
+ `A <strong>Web Server</strong> (e.g. Nginx, Apache) handles HTTP/HTTPS requests and serves <strong>static content</strong> — HTML, CSS, JS, images — directly and extremely fast. When a request needs actual logic (checking a database, running code), the web server forwards it to an <strong>Application Server</strong> (e.g. Gunicorn for Python, Tomcat for Java, Node.js/Express) which executes your application's business logic and generates a dynamic response. A <strong>Database Server</strong> (e.g. PostgreSQL, MySQL, MongoDB) stores and retrieves structured data, and is usually the thing the app server talks to on the backend.`,
+ `<strong>Nginx</strong> is famous for its event-driven, asynchronous architecture — a small number of worker processes handle thousands of concurrent connections efficiently, making it excellent as a fast static file server, a <strong>reverse proxy</strong>, and a load balancer. <strong>Apache (httpd)</strong> traditionally uses a process/thread-per-connection model, which is more resource-hungry under high concurrency but historically had richer per-directory configuration flexibility (.htaccess) and a huge module ecosystem. Today, it's extremely common to see Nginx in front of Apache, or Nginx used alone as both the web server and reverse proxy.`,
+ `A <strong>Reverse Proxy</strong> sits in front of one or more backend servers and forwards client requests to them, then returns the backend's response back to the client — the client never talks to the backend directly. This gives you a single point for SSL termination, caching, compression, request routing, and hiding your internal architecture. (Contrast with a <strong>forward proxy</strong>, which sits in front of clients and forwards their requests outward, typically to hide the client's identity or enforce browsing policy.)`,
+ `<strong>DNS (Domain Name System)</strong> is the internet's phonebook: it translates human-readable domain names (example.com) into machine IP addresses (93.184.216.34) that computers actually use to route traffic. DNS resolution walks a hierarchy: your resolver asks a root server → which points to a TLD server (.com) → which points to the domain's authoritative name server → which finally returns the IP address, usually cached at each step to keep things fast.`,
+ `<strong>HTTP (HyperText Transfer Protocol)</strong> is the application-layer protocol browsers and servers use to exchange requests/responses (methods like GET, POST, PUT, DELETE; status codes like 200 OK, 404 Not Found, 500 Server Error). <strong>HTTPS</strong> is HTTP wrapped in <strong>TLS/SSL encryption</strong>, so traffic between client and server can't be read or tampered with in transit — it also verifies the server's identity via a certificate. Modern browsers flag plain HTTP sites as "Not Secure," and HTTPS is now the effective default for the entire web.`,
+ `A <strong>Port</strong> is a numbered endpoint (0–65535) that lets a single IP address run many different network services simultaneously — e.g. port 80 for HTTP, port 443 for HTTPS, port 22 for SSH, port 3306 for MySQL, port 5432 for PostgreSQL. <strong>TCP/IP</strong> is the foundational two-layer protocol suite of the internet: <strong>IP</strong> handles addressing and routing packets between machines, while <strong>TCP</strong> sits on top and guarantees those packets arrive reliably, in order, and without corruption (via handshakes, acknowledgments, and retransmission) — the classic trade-off against UDP, which is faster but doesn't guarantee delivery or order.`,
+ `A <strong>Load Balancer</strong> distributes incoming traffic across multiple backend servers so no single server gets overwhelmed, and so that if one server goes down, traffic automatically routes to the healthy ones (this is a core piece of achieving High Availability). Common algorithms include Round Robin (rotate evenly), Least Connections (send to the server with fewest active connections), and IP Hash (same client consistently routes to the same server, useful for session stickiness). Load balancers operate at Layer 4 (TCP/connection-level) or Layer 7 (HTTP/application-level, allowing routing decisions based on URL path, headers, or cookies).`
+],
+
+analogy:`Picture a <strong>restaurant</strong>. The <strong>client</strong> is a customer placing an order. The <strong>web server</strong> is the host/waiter handling simple requests instantly (giving you a menu = static content). The <strong>application server</strong> is the kitchen actually cooking your specific order (running logic). The <strong>database server</strong> is the pantry/storeroom the kitchen pulls ingredients (data) from. A <strong>reverse proxy</strong> is the maître d' at the front door — customers only ever talk to them, never directly to the kitchen, and they decide which of several kitchens (backend servers) handles which order. <strong>DNS</strong> is the phonebook that turns "Joe's Pizza" (a domain name) into the actual street address (IP) you drive to. A <strong>load balancer</strong> is the restaurant host seating customers evenly across available tables (servers) so no one section gets slammed while others sit empty.`,
+
+ascii:`CLIENT (Browser)
+   |  1. GET https://shop.com/cart
+   v
+[ DNS ] ---- resolves shop.com -> 203.0.113.10
+   |
+   v
+[ LOAD BALANCER ] --- distributes across healthy servers
+   |          \\
+   v           v
+[Web Server]  [Web Server]      <-- Nginx: serves static + reverse-proxies
+   |               |
+   v               v
+[App Server]  [App Server]      <-- runs business logic (cart calc)
+        \\        /
+         v      v
+      [ Database Server ]       <-- stores cart/products/users
+`,
+
+cmpTable:{
+ title:"Nginx vs Apache · TCP vs UDP · HTTP vs HTTPS",
+ headers:["Comparison","Option A","Option B"],
+ rows:[
+  ["Nginx vs Apache","Nginx: event-driven, async, excels at high concurrency & as reverse proxy","Apache: process/thread-per-connection, rich .htaccess & module ecosystem"],
+  ["TCP vs UDP","TCP: reliable, ordered, connection-based (web, email, file transfer)","UDP: fast, connectionless, no delivery guarantee (video streaming, gaming, DNS queries)"],
+  ["HTTP vs HTTPS","HTTP: plaintext, port 80, unencrypted","HTTPS: TLS-encrypted, port 443, verifies server identity via certificate"],
+  ["Forward Proxy vs Reverse Proxy","Forward: sits in front of clients, hides client identity","Reverse: sits in front of servers, hides backend architecture"],
+  ["Layer 4 vs Layer 7 LB","L4: routes on IP/TCP port, faster, less intelligent","L7: routes on HTTP data (path, headers, cookies), more flexible"]
+ ]
+},
+
+interview:[
+ {q:"Walk me through what happens when I type a URL and hit Enter, at a high level.",a:"The browser checks DNS to resolve the domain to an IP (possibly cached), opens a TCP connection to that IP (TLS handshake if HTTPS), sends an HTTP request, which usually hits a load balancer, then a web server (static assets or reverse-proxy), which may forward to an application server for dynamic logic, which may query a database server, and the response flows back up the chain to render in the browser."},
+ {q:"What's the difference between a web server and an application server?",a:"A web server (Nginx, Apache) efficiently serves static content and handles HTTP protocol details, often proxying dynamic requests onward. An application server (Gunicorn, Tomcat, Node/Express) actually executes your application's business logic and generates dynamic responses, typically talking to a database."},
+ {q:"Why put a reverse proxy in front of your application servers?",a:"Centralized SSL termination, caching, compression, request routing/load balancing, hiding internal architecture and IPs, and the ability to swap backend servers without clients noticing."},
+ {q:"Explain the difference between TCP and UDP and give a real use case for each.",a:"TCP is connection-oriented and guarantees ordered, reliable delivery via handshakes and retransmission — used for web traffic, email, file transfer, where correctness matters. UDP is connectionless and doesn't guarantee delivery/order but has much lower overhead — used for video streaming, VoIP, gaming, and DNS queries, where speed matters more than occasional loss."},
+ {q:"What does a load balancer actually do when a backend server fails a health check?",a:"It stops routing new traffic to the unhealthy server (and often drains existing connections gracefully), continuing to serve users from the remaining healthy servers until the failed one passes health checks again — this is core to achieving high availability."},
+ {q:"Why is HTTPS important beyond just 'privacy'?",a:"Beyond encrypting data in transit so it can't be read or tampered with, HTTPS also authenticates the server's identity via its certificate (preventing impersonation/man-in-the-middle attacks) and ensures data integrity — none of which plain HTTP provides."}
+],
+
+mcq:[
+ {q:"What port does HTTPS use by default?",opts:["80","443","22","8080"],correct:1,explain:"Port 443 is the default HTTPS port; port 80 is default HTTP."},
+ {q:"Which protocol guarantees ordered, reliable delivery of data?",opts:["UDP","IP","TCP","DNS"],correct:2,explain:"TCP uses handshakes, acknowledgments, and retransmission to guarantee reliable, ordered delivery — UDP does not."},
+ {q:"A reverse proxy primarily sits in front of...",opts:["Clients, hiding their identity","Servers, hiding backend architecture from clients","DNS servers only","Load balancers only"],correct:1,explain:"A reverse proxy fronts your backend servers; clients only ever talk to the proxy."},
+ {q:"Which server type actually executes your application's business logic?",opts:["Web server","Application server","DNS server","Load balancer"],correct:1,explain:"Application servers (Gunicorn, Tomcat, Node/Express) run your code's business logic; web servers mainly handle HTTP/static content and proxying."},
+ {q:"DNS resolution primarily converts...",opts:["IP addresses to MAC addresses","Domain names to IP addresses","Ports to protocols","URLs to HTML"],correct:1,explain:"DNS is the system that maps human-readable domain names to machine IP addresses."}
+],
+
+fib:[
+ {text:"The protocol that guarantees reliable, ordered delivery is ___ (three letters).",ans:"TCP"},
+ {text:"A server that sits in front of backend servers and hides them from clients is called a ___ proxy.",ans:"reverse"},
+ {text:"The default port for unencrypted HTTP traffic is ___.",ans:"80"},
+ {text:"___ translates domain names into IP addresses.",ans:"DNS"}
+],
+
+tf:[
+ {q:"Apache traditionally uses a process/thread-per-connection model, while Nginx uses an event-driven async model.",ans:true,explain:"True — this is the core architectural difference that makes Nginx handle high concurrency more efficiently."},
+ {q:"UDP guarantees that packets arrive in order.",ans:false,explain:"False — UDP is connectionless and gives no delivery or ordering guarantees; that's TCP's job."},
+ {q:"A Layer 7 load balancer can route traffic based on the URL path or HTTP headers.",ans:true,explain:"True — Layer 7 load balancers inspect application-level (HTTP) data to make smarter routing decisions."},
+ {q:"HTTPS is simply HTTP run on a different port with no other differences.",ans:false,explain:"False — HTTPS wraps HTTP in TLS encryption and adds server identity verification via certificates, not just a port change."}
+],
+
+flash:[
+ {f:"Client-Server Model",b:"Clients initiate requests; servers store data/logic and respond to many clients."},
+ {f:"Reverse Proxy",b:"Sits in front of backend servers, forwards client requests, hides backend architecture."},
+ {f:"DNS",b:"Translates human-readable domain names into machine IP addresses."},
+ {f:"TCP",b:"Reliable, ordered, connection-based transport protocol (web, email)."},
+ {f:"UDP",b:"Fast, connectionless transport protocol with no delivery guarantee (streaming, DNS queries)."},
+ {f:"Load Balancer",b:"Distributes traffic across multiple servers; enables high availability via health checks."},
+ {f:"Port",b:"Numbered endpoint (0–65535) letting one IP host many simultaneous services."},
+ {f:"HTTPS",b:"HTTP encrypted via TLS, verifying server identity and protecting data in transit."}
+],
+
+memory:[
+ `<strong>"TCP = Truly Careful Post"</strong> — checks everything arrives correctly, in order. <strong>"UDP = Unreliable, Doesn't Pause"</strong> — just fires and moves on, fast but no guarantees.`,
+ `<strong>"S in HTTPS = Secured/Sealed"</strong> — encrypted, authenticated, tamper-proof.`,
+ `<strong>"DNS is the phonebook"</strong> — names in, numbers (IPs) out.`,
+ `<strong>Reverse proxy = "receptionist"</strong> — visitors only ever talk to the receptionist, never walk straight into the back office (backend servers).`
+],
+
+mistakes:[
+ `Confusing a web server with an application server — thinking Nginx "runs your app's code," when really it usually just proxies to something like Gunicorn or Node that runs the actual logic.`,
+ `Mixing up forward proxy and reverse proxy direction — forward proxy hides the client, reverse proxy hides the server.`,
+ `Assuming HTTPS is "just encryption" and forgetting it also authenticates server identity via certificates, preventing impersonation.`,
+ `Thinking UDP is simply "a worse TCP" — it's a deliberate trade-off, ideal when speed matters more than guaranteed delivery (e.g. live video, DNS lookups).`,
+ `Forgetting that a Layer 4 load balancer cannot see HTTP paths/headers — only Layer 7 can make routing decisions based on that data.`
+],
+
+commands:[
+ {cmd:"sudo systemctl status nginx", desc:"Check if the Nginx web server is running (systemd-based Linux)."},
+ {cmd:"sudo nginx -t", desc:"Test Nginx configuration syntax before reloading."},
+ {cmd:"curl -I https://example.com", desc:"Fetch only HTTP response headers to inspect status code, server, headers."},
+ {cmd:"dig example.com", desc:"Query DNS records for a domain (A, CNAME, MX, etc.)."},
+ {cmd:"nslookup example.com", desc:"Resolve a domain name to its IP address."},
+ {cmd:"netstat -tulnp", desc:"List which processes are listening on which ports (Linux)."},
+ {cmd:"ss -tulnp", desc:"Modern replacement for netstat to inspect open ports/sockets."}
+],
+
+cheat:[
+ "Client sends request → Server responds. Always.",
+ "Web server = static + HTTP handling (Nginx/Apache). App server = business logic (Gunicorn/Tomcat/Node).",
+ "Reverse proxy fronts servers; forward proxy fronts clients.",
+ "DNS = domain name → IP address.",
+ "HTTP port 80 (plaintext); HTTPS port 443 (TLS encrypted).",
+ "TCP = reliable/ordered. UDP = fast/no guarantee.",
+ "Load balancer = distributes traffic + enables failover/HA. L4 = TCP-level. L7 = HTTP-aware."
+],
+
+summary:`Every request on the web follows the client-server pattern, layered through DNS resolution, a load balancer, a web server (static + HTTP handling), an application server (business logic), and a database server (data). Reverse proxies centralize SSL, caching, and routing in front of your backend fleet. TCP/IP is the reliable foundation of internet transport, with TCP guaranteeing delivery order and UDP trading that guarantee for speed. HTTPS wraps HTTP in TLS to add encryption and server identity verification. Load balancers spread traffic and enable failover, forming the backbone of high availability.`,
+
+examNotes:[
+ "Be able to narrate the full request path from browser to database and back, naming every hop.",
+ "Know exactly what problem TCP solves that UDP does not, with a real use case for each.",
+ "Understand forward vs reverse proxy direction cold — this is a very common trick question.",
+ "Memorize default ports: 80 (HTTP), 443 (HTTPS), 22 (SSH), 3306 (MySQL), 5432 (PostgreSQL)."
+],
+
+definitions:[
+ {term:"Reverse Proxy", def:"A server that forwards client requests to one or more backend servers and returns the response, hiding backend details."},
+ {term:"DNS", def:"System that translates human-readable domain names into machine IP addresses."},
+ {term:"Port", def:"A numbered endpoint (0–65535) allowing one IP to run multiple simultaneous network services."},
+ {term:"TCP", def:"Connection-oriented transport protocol guaranteeing reliable, ordered delivery of data."},
+ {term:"Load Balancer", def:"A component that distributes incoming traffic across multiple servers and reroutes around failures."}
+],
+
+keypoints:[
+ "Client-server = requests in, responses out, repeated at every layer.",
+ "Web server ≠ application server — one serves HTTP/static, the other runs your logic.",
+ "DNS, TCP/IP, and ports are the plumbing every request travels through before it reaches your app.",
+ "HTTPS = HTTP + TLS encryption + server identity verification.",
+ "Load balancers are a core building block of high availability."
+],
+
+scenario:{
+ setup:"Your e-commerce site's single application server crashes under Black Friday traffic, and customers report intermittent 'connection refused' errors while others report the site is simply slow.",
+ question:"What server-layer changes would you make to prevent this next time?",
+ answer:"Introduce a load balancer (likely Layer 7, to allow path-based routing) in front of multiple application server instances so traffic is distributed and a single instance crashing doesn't take the whole site down — the LB's health checks will automatically stop routing to unhealthy instances. Put a reverse-proxy/web server layer (Nginx) in front to serve static assets directly and offload SSL termination, reducing load on the application servers. Ensure the database server can handle the increased connection load (e.g. via connection pooling or read replicas). This combination — load balancer + multiple app server instances + reverse proxy — is the standard fix for exactly this failure pattern."
+}
+}
+,
+{
+id:"cicd", title:"CI/CD", icon:"🔁", accent:"#ffb454",
+subtitle:"Git · Pipelines · Jenkins · GitHub Actions · Deployment Strategies",
+
+beginner:`CI/CD stands for <strong>Continuous Integration</strong> and <strong>Continuous Delivery/Deployment</strong> — the practice of automating how code moves from a developer's laptop to production, in small, frequent, reliable steps instead of big risky manual releases. <strong>Version control</strong> (Git) tracks every change to code over time so teams can collaborate without overwriting each other's work. A <strong>pipeline</strong> is the automated sequence of steps — build, test, deploy — that runs every time code changes, catching problems early and removing humans from repetitive, error-prone release work.`,
+
+detailed:[
+ `<strong>Version Control</strong> is a system that records changes to files over time so you can recall specific versions later, collaborate without conflict, and undo mistakes. <strong>Git</strong> is the dominant distributed version control system — every developer has a full copy of the project history locally, and work happens on <strong>branches</strong> that get merged back together. <strong>GitHub</strong> is a cloud hosting platform for Git repositories, adding collaboration features (pull requests, code review, issues) on top of raw Git.`,
+ `<strong>Continuous Integration (CI)</strong> means developers merge their code changes into a shared main branch frequently (multiple times a day), and every merge automatically triggers a build and test run. The goal is to catch integration bugs immediately, while they're small and easy to fix, instead of discovering them weeks later in a giant, painful "merge day." <strong>Continuous Delivery</strong> extends this: after CI passes, the code is automatically packaged and prepared so it's always in a deployable state — but a human still clicks a button to actually release it to production. <strong>Continuous Deployment</strong> goes one step further and removes that human gate entirely — every change that passes all automated tests is deployed to production automatically, with no manual approval at all.`,
+ `A <strong>Pipeline</strong> is the automated workflow definition — typically written in <strong>YAML</strong> — that describes the ordered stages a code change passes through: <strong>Build</strong> (compile code, install dependencies, produce an artifact like a Docker image), <strong>Test</strong> (run unit, integration, and sometimes end-to-end tests automatically), and <strong>Deploy</strong> (push the artifact to a staging or production environment). Each stage must pass before the next begins, and a failure at any stage halts the pipeline and notifies the team.`,
+ `<strong>Jenkins</strong> is a widely-used, self-hosted, open-source automation server — highly flexible and plugin-extensible, configured via a "Jenkinsfile," but requiring you to manage your own infrastructure. <strong>GitHub Actions</strong> is GitHub's built-in, fully-managed CI/CD platform — pipelines are defined in YAML workflow files stored right in the repository (.github/workflows/), triggered by events like a push or pull request, with no separate server to maintain. The industry has broadly shifted toward managed platforms like GitHub Actions, GitLab CI, and CircleCI, though Jenkins remains extremely common in large, established enterprises with complex, customized pipelines.`,
+ `A <strong>Rollback</strong> is reverting a deployment back to the previous known-good version when a release causes problems in production — the faster and more automated your rollback capability, the less damage a bad release can do. Good CI/CD pipelines make rollback a one-click (or fully automatic, triggered by failing health checks) operation rather than a frantic manual scramble.`,
+ `<strong>Canary Deployment</strong> releases a new version to a small subset of real users/servers first (e.g. 5%), monitors error rates and performance, and only gradually increases traffic to the new version if metrics look healthy — like a "canary in a coal mine" catching problems before they affect everyone. <strong>Blue-Green Deployment</strong> instead keeps two complete, identical production environments — "Blue" (currently live) and "Green" (the new version) — fully deployed and tested in isolation, then switches all traffic over to Green instantly (usually via a load balancer or router flip). If something's wrong, you switch back to Blue instantly. Canary is gradual and exposes fewer users to risk at once; Blue-Green is instant and easier to reason about, but requires double the infrastructure running simultaneously.`
+],
+
+analogy:`Think of CI/CD like a <strong>professional kitchen's assembly line</strong> for cooking a dish that must be served hundreds of times a day, consistently. <strong>Version control (Git)</strong> is the recipe book with a full history of every tweak ever made, so any chef can see exactly what changed and when. <strong>CI</strong> is a mandatory taste-test after every single ingredient tweak — instead of finding out the dish is ruined after a customer complains, the head chef tastes it immediately after each change. <strong>Continuous Delivery</strong> means the dish is fully plated and ready to serve at all times, but the head waiter still decides when to actually send it to the table. <strong>Continuous Deployment</strong> removes the waiter entirely — if the taste test passes, the dish goes straight to the customer automatically. A <strong>Canary Deployment</strong> is serving the new recipe to just a couple of tables first and watching their reactions before rolling it out restaurant-wide. A <strong>Blue-Green Deployment</strong> is running two entire identical kitchens side-by-side and instantly switching which kitchen's food goes out the door — with the old kitchen kept warm and ready in case you need to switch back immediately.`,
+
+ascii:`  DEVELOPER               CI SERVER (GitHub Actions/Jenkins)
++-----------+   push    +---------------------------------------+
+|  git push | --------> |  1. BUILD  -> compile / docker build   |
++-----------+           |  2. TEST   -> unit + integration tests |
+                         |  3. DEPLOY -> push artifact to env     |
+                         +---------------------------------------+
+                                     |  passes all stages
+                                     v
+              +-----------------------------------------------+
+              |         DEPLOYMENT STRATEGY                    |
+              |                                                 |
+              | CANARY:   5% -> 25% -> 50% -> 100% traffic      |
+              |           (gradual, monitored)                 |
+              |                                                 |
+              | BLUE/GREEN:  [BLUE=live] <-swap-> [GREEN=new]   |
+              |              (instant, full switch)             |
+              +-----------------------------------------------+
+                                     |
+                          fails health check?
+                                     v
+                              ROLLBACK to last good version`,
+
+cmpTable:{
+ title:"CI vs CD vs Deployment · Canary vs Blue-Green · Jenkins vs GitHub Actions",
+ headers:["Comparison","Option A","Option B"],
+ rows:[
+  ["CI vs Continuous Delivery vs Continuous Deployment","CI: auto build+test on every merge","Delivery: always deployable, human approves release / Deployment: fully automatic release, no human gate"],
+  ["Canary vs Blue-Green","Canary: gradual % traffic shift, catches issues on a small audience first","Blue-Green: instant full switch between two complete environments"],
+  ["Jenkins vs GitHub Actions","Jenkins: self-hosted, highly customizable, you manage infra","GitHub Actions: managed, YAML-in-repo, zero infra to maintain"],
+  ["Rollback vs Roll-forward","Rollback: revert to previous known-good version","Roll-forward: ship a new fix instead of reverting"]
+ ]
+},
+
+interview:[
+ {q:"Explain the difference between Continuous Delivery and Continuous Deployment.",a:"Both require code to pass CI and remain always in a deployable state. Continuous Delivery still requires a human to click 'deploy' to actually release to production. Continuous Deployment removes that manual gate — any change passing all automated checks deploys to production automatically."},
+ {q:"What problem does Continuous Integration actually solve?",a:"It catches integration bugs immediately after small, frequent merges instead of during a large, infrequent 'merge day,' where many changes collide at once and bugs are far harder to isolate and fix."},
+ {q:"Compare Canary and Blue-Green deployments and explain when you'd choose each.",a:"Canary gradually shifts a small percentage of traffic to the new version and monitors before increasing exposure — good when you want to limit blast radius and detect subtle issues with real traffic before full rollout, at the cost of a more complex, gradual rollout process. Blue-Green keeps two full identical environments and switches all traffic instantly — good when you want a simple, instant, fully reversible cutover and can afford to run double infrastructure simultaneously."},
+ {q:"Why might a large enterprise still use Jenkins instead of GitHub Actions?",a:"Jenkins offers deep customizability via its huge plugin ecosystem, works well with complex/legacy on-prem infrastructure, and many enterprises have years of investment in existing Jenkinsfiles and internal Jenkins expertise — migrating away has real switching costs even though managed platforms reduce operational overhead."},
+ {q:"What makes a rollback strategy 'good' in a CI/CD pipeline?",a:"It should be fast, automated (ideally triggered by failing health checks/metrics rather than requiring a human to notice and act), and tested regularly — a rollback plan that's never been exercised often fails exactly when you need it most."},
+ {q:"Why is YAML used so heavily in CI/CD tooling?",a:"YAML is human-readable, supports nested structure well (stages, steps, conditionals), and is easy to version-control alongside the code it configures — pipelines-as-code stored in the same repo as the application, reviewed via the same pull request process."}
+],
+
+mcq:[
+ {q:"What is the key difference between Continuous Delivery and Continuous Deployment?",opts:["There is no difference","Delivery requires a human approval step before release; Deployment is fully automatic","Deployment only works with Jenkins","Delivery skips testing"],correct:1,explain:"Continuous Delivery keeps code always deployable but pending a human's decision to release; Continuous Deployment removes that gate entirely."},
+ {q:"In a Blue-Green deployment, what happens if the new (Green) version has a critical bug?",opts:["You gradually reduce traffic to it over days","You instantly switch traffic back to Blue","You must rebuild Green from scratch","Nothing can be done"],correct:1,explain:"Blue-Green's core advantage is instant, simple rollback by switching traffic back to the still-running Blue environment."},
+ {q:"Which deployment strategy exposes only a small % of users to a new release first?",opts:["Blue-Green","Canary","Rollback","Big Bang"],correct:1,explain:"Canary deployments gradually increase traffic to the new version, starting with a small percentage."},
+ {q:"GitHub Actions workflow files are typically written in which format?",opts:["JSON","XML","YAML","INI"],correct:2,explain:"GitHub Actions (like most modern CI/CD tools) defines pipelines using YAML files stored in .github/workflows/."},
+ {q:"What is the primary purpose of Continuous Integration?",opts:["To deploy directly to production without testing","To automatically build and test code on every merge, catching bugs early","To replace version control","To eliminate the need for testing entirely"],correct:1,explain:"CI's core purpose is frequent automated build+test on every merge so integration issues surface immediately."}
+],
+
+fib:[
+ {text:"The practice of merging code changes frequently and automatically building/testing them is called Continuous ___.",ans:"Integration"},
+ {text:"A deployment strategy that keeps two full identical environments and switches traffic instantly is called ___-___ deployment.",ans:"Blue-Green"},
+ {text:"GitHub's built-in, fully-managed CI/CD platform is called GitHub ___.",ans:"Actions"},
+ {text:"Reverting to the previous known-good release after a bad deployment is called a ___.",ans:"rollback"}
+],
+
+tf:[
+ {q:"Continuous Deployment always requires a manual approval step before releasing to production.",ans:false,explain:"False — that's Continuous Delivery. Continuous Deployment removes the manual gate entirely."},
+ {q:"A Canary deployment gradually increases the percentage of traffic sent to a new version.",ans:true,explain:"True — that gradual, monitored rollout is exactly what defines a canary deployment."},
+ {q:"Jenkins is a fully-managed, zero-infrastructure CI/CD service.",ans:false,explain:"False — Jenkins is self-hosted; you must provision and maintain the Jenkins server yourself, unlike GitHub Actions."},
+ {q:"CI/CD pipelines are commonly defined using YAML files.",ans:true,explain:"True — YAML is the near-universal format for defining pipeline stages in tools like GitHub Actions, GitLab CI, and CircleCI."}
+],
+
+flash:[
+ {f:"Continuous Integration (CI)",b:"Automatically build & test code every time it's merged, catching bugs early."},
+ {f:"Continuous Delivery",b:"Code is always in a deployable state; a human approves the actual release."},
+ {f:"Continuous Deployment",b:"Every change that passes tests deploys to production automatically, no human gate."},
+ {f:"Canary Deployment",b:"Gradually shift traffic to a new version, monitoring for issues before full rollout."},
+ {f:"Blue-Green Deployment",b:"Two full environments; instantly switch all traffic between them for zero-downtime, reversible releases."},
+ {f:"Rollback",b:"Reverting a deployment to the previous known-good version after a failed release."},
+ {f:"Pipeline",b:"Automated sequence of build, test, and deploy stages triggered on code changes."},
+ {f:"Jenkins",b:"Self-hosted, plugin-extensible open-source automation server for CI/CD."},
+ {f:"GitHub Actions",b:"GitHub's managed CI/CD platform, pipelines defined as YAML in the repo."}
+],
+
+memory:[
+ `<strong>"Delivery = Decision, Deployment = Done automatically"</strong> — Delivery still needs a human's decision; Deployment just goes.`,
+ `<strong>"Canary sings a warning"</strong> — like the coal-mine canary, a canary deployment warns you early with a small exposed group before the whole system is at risk.`,
+ `<strong>"Blue-Green = flip a light switch"</strong> — instant, binary, fully reversible.`,
+ `<strong>Build → Test → Deploy = "BTD" like "Better Test Daily"</strong> — the three pipeline stages in order.`
+],
+
+mistakes:[
+ `Confusing Continuous Delivery with Continuous Deployment — the presence or absence of a manual approval gate is the entire distinction, and interviewers love testing this.`,
+ `Treating Canary and Blue-Green as interchangeable — Canary is gradual/percentage-based; Blue-Green is an instant full-environment switch.`,
+ `Writing pipelines that only test happy-path code and skip integration/end-to-end tests, letting bugs slip through CI that only appear once deployed.`,
+ `Having no tested rollback plan, so when a bad release happens, the team scrambles manually under pressure instead of clicking one automated rollback action.`,
+ `Assuming more frequent deployments are automatically riskier — in reality, small frequent deployments (true CI/CD) are usually LOWER risk than big infrequent ones, since each change is smaller and easier to isolate/debug.`
+],
+
+commands:[
+ {cmd:"git checkout -b feature/new-login", desc:"Create and switch to a new feature branch."},
+ {cmd:"git add . && git commit -m \"add login validation\"", desc:"Stage and commit changes with a message."},
+ {cmd:"git push origin feature/new-login", desc:"Push a branch to the remote repository (e.g. GitHub) to open a PR."},
+ {cmd:"git merge main", desc:"Merge the latest main branch changes into your current branch."},
+ {cmd:"git revert <commit-hash>", desc:"Create a new commit that undoes a previous commit — a safe way to rollback in Git history."},
+ {cmd:"# .github/workflows/ci.yml\non: [push]\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - run: npm install && npm test", desc:"A minimal GitHub Actions CI workflow: checkout code, install deps, run tests on every push."}
+],
+
+cheat:[
+ "CI = auto build+test on every merge. CD (Delivery) = always deployable, human releases. CD (Deployment) = fully automatic release.",
+ "Pipeline stages, in order: Build → Test → Deploy.",
+ "Canary = gradual % rollout, monitored. Blue-Green = instant full-environment switch, easy rollback.",
+ "Jenkins = self-hosted, flexible, you manage infra. GitHub Actions = managed, YAML-in-repo, zero infra.",
+ "Rollback should be fast, automated, and regularly tested — not a manual scramble.",
+ "Git branches isolate work; frequent small merges (true CI) reduce integration risk."
+],
+
+summary:`CI/CD automates the journey from code commit to production. Git provides version control and branching; Continuous Integration auto-builds and tests every merge to catch bugs early; Continuous Delivery keeps code always deployable pending human approval, while Continuous Deployment removes that gate entirely. Pipelines (Build → Test → Deploy), defined as YAML in tools like Jenkins or GitHub Actions, automate the whole process. Deployment strategies like Canary (gradual, monitored rollout) and Blue-Green (instant full-environment switch) minimize the blast radius of bad releases, and a fast, tested rollback plan is the safety net when something still goes wrong.`,
+
+examNotes:[
+ "Be ready to precisely distinguish CI vs Continuous Delivery vs Continuous Deployment — this shows up constantly.",
+ "Know the Build → Test → Deploy pipeline order and what each stage catches.",
+ "Be able to compare Canary vs Blue-Green with a concrete trade-off (blast radius vs infrastructure cost).",
+ "Understand why small, frequent deployments are generally lower-risk than large, infrequent ones."
+],
+
+definitions:[
+ {term:"Continuous Integration", def:"Automatically building and testing code every time changes are merged into the shared branch."},
+ {term:"Continuous Delivery", def:"Ensuring code is always in a deployable state, with a human approving the actual production release."},
+ {term:"Continuous Deployment", def:"Automatically releasing every change that passes all tests to production, with no manual approval gate."},
+ {term:"Canary Deployment", def:"Gradually rolling out a new version to a small percentage of traffic before full release."},
+ {term:"Blue-Green Deployment", def:"Maintaining two identical environments and instantly switching all traffic between them."}
+],
+
+keypoints:[
+ "CI catches bugs early via frequent automated build+test.",
+ "Delivery vs Deployment = presence/absence of a manual release gate.",
+ "Pipelines = Build → Test → Deploy, defined as YAML.",
+ "Canary = gradual exposure; Blue-Green = instant full switch.",
+ "A fast, tested rollback plan is non-negotiable in production CI/CD."
+],
+
+scenario:{
+ setup:"Your team ships a new checkout feature. Within 10 minutes of full rollout, error rates spike and customers can't complete purchases.",
+ question:"How could a better deployment strategy have limited the damage, and what should happen right now?",
+ answer:"A Canary deployment would have exposed only ~5% of users to the bug first, letting monitoring catch the error-rate spike before it affected all customers — limiting the blast radius significantly. Alternatively, a Blue-Green setup would let the team instantly flip traffic back to the previous stable (Blue) environment the moment the spike is detected, restoring service in seconds. Right now: trigger the rollback (revert to the last known-good release/environment) immediately rather than trying to hot-fix forward under pressure, then investigate the root cause with the incident safely contained."
+}
+}
+];
+
+
+/* ============ STATE ============ */
+const STATE = {
+  progress: {},     // blockKey -> true
+  topicDone: {},    // topicId -> true
+  favTopics: {},     // topicId -> true
+  favBlocks: {},     // blockKey -> true
+  studySeconds: 0,
+  pomoSeconds: 25*60,
+  pomoRunning: false,
+  stopwatchRunning: false,
+  pomoInterval:null,
+  swInterval:null
+};
+
+const BLOCK_DEFS = [
+ {key:'beginner', icon:'🌱', title:'Beginner Explanation'},
+ {key:'detailed', icon:'🔬', title:'Detailed Explanation'},
+ {key:'analogy', icon:'🎭', title:'Real-World Analogy'},
+ {key:'ascii', icon:'🗺️', title:'ASCII Diagram'},
+ {key:'cmpTable', icon:'📊', title:'Comparison Table'},
+ {key:'interview', icon:'🎤', title:'Interview Questions'},
+ {key:'mcq', icon:'✅', title:'Multiple Choice Questions'},
+ {key:'fib', icon:'✏️', title:'Fill in the Blanks'},
+ {key:'tf', icon:'⚖️', title:'True / False'},
+ {key:'flash', icon:'🃏', title:'Flashcards'},
+ {key:'memory', icon:'🧠', title:'Memory Tricks & Mnemonics'},
+ {key:'mistakes', icon:'⚠️', title:'Common Mistakes'},
+ {key:'commands', icon:'⌨️', title:'Commands'},
+ {key:'cheat', icon:'📋', title:'Cheat Sheet'},
+ {key:'summary', icon:'🧾', title:'Summary'},
+ {key:'examNotes', icon:'🎓', title:'Exam Notes'},
+ {key:'definitions', icon:'📖', title:'Important Definitions'},
+ {key:'keypoints', icon:'🔑', title:'Key Points'},
+ {key:'scenario', icon:'🧩', title:'Practice Scenario'},
+ {key:'hidden', icon:'🔒', title:'Hidden Recap (Self-Test)'}
+];
+
+let uid = 0;
+function nid(prefix){ uid++; return prefix+'_'+uid; }
+
+/* ============ RENDER: block body per type ============ */
+function renderBeginner(t){ return `<p>${t.beginner}</p>`; }
+function renderDetailed(t){ return t.detailed.map(p=>`<p>${p}</p>`).join(''); }
+function renderAnalogy(t){ return `<div class="callout">${t.analogy}</div>`; }
+function renderAscii(t){ return `<div class="ascii">${escapeHtml(t.ascii)}</div>`; }
+function renderCmp(t){
+  const c = t.cmpTable;
+  let head = c.headers.map(h=>`<th>${h}</th>`).join('');
+  let rows = c.rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('');
+  return `<p><strong>${c.title}</strong></p><div class="tblwrap"><table class="cmp"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+function renderInterview(t){
+  return t.interview.map(qa=>{
+    const id = nid('rv');
+    return `<div class="reveal" id="${id}" onclick="toggleReveal('${id}')">
+      <span class="rhint">click / SPACE</span>
+      <div class="rq">Q. ${qa.q}</div>
+      <div class="ra">A. ${qa.a}</div>
+    </div>`;
+  }).join('');
+}
+function renderMcq(t){
+  return t.mcq.map(m=>{
+    const id = nid('mcq');
+    const opts = m.opts.map((o,i)=>`<button class="mopt" onclick="answerMcq('${id}',${i},${m.correct})">${o}</button>`).join('');
+    return `<div class="mcq" id="${id}">
+      <div class="mq">${m.q}</div>
+      ${opts}
+      <div class="mexplain">💡 ${m.explain}</div>
+    </div>`;
+  }).join('');
+}
+function renderFib(t){
+  return t.fib.map(f=>{
+    const id = nid('fib');
+    return `<div class="fib" id="${id}">
+      ${f.text.replace('___', `<input type="text" id="${id}_in" placeholder="type answer" onkeydown="if(event.key==='Enter')checkFib('${id}','${escAttr(f.ans)}')">`)}
+      <button onclick="checkFib('${id}','${escAttr(f.ans)}')">Check</button>
+    </div>`;
+  }).join('');
+}
+function renderTf(t){
+  return t.tf.map(x=>{
+    const id = nid('tf');
+    return `<div class="tf" id="${id}">
+      <div class="tfq">${x.q}</div>
+      <button onclick="answerTf('${id}',true,${x.ans},'${escAttr(x.explain)}')">True</button>
+      <button onclick="answerTf('${id}',false,${x.ans},'${escAttr(x.explain)}')">False</button>
+    </div>`;
+  }).join('');
+}
+function renderFlash(t){
+  const cards = t.flash.map(f=>{
+    return `<div class="fc" onclick="this.classList.toggle('flipped')">
+      <div class="fc-inner">
+        <div class="fc-face fc-front">${f.f}<span class="fc-tag">tap to flip</span></div>
+        <div class="fc-face fc-back">${f.b}</div>
+      </div>
+    </div>`;
+  }).join('');
+  return `<div class="fc-grid">${cards}</div>`;
+}
+function renderMemory(t){ return `<ul class="chk-list">${t.memory.map(m=>`<li>${m}</li>`).join('')}</ul>`; }
+function renderMistakes(t){ return t.mistakes.map(m=>`<div class="callout mistake">✗ ${m}</div>`).join(''); }
+function renderCommands(t){
+  if(!t.commands || !t.commands.length) return '<p>No CLI commands directly associated with this topic.</p>';
+  return t.commands.map(c=>`<div class="cmd-block"><span class="cmt"># ${c.desc}</span>$ ${escapeHtml(c.cmd)}</div>`).join('');
+}
+function renderCheat(t){ return `<ul class="chk-list">${t.cheat.map(c=>`<li>${c}</li>`).join('')}</ul>`; }
+function renderSummary(t){ return `<p>${t.summary}</p>`; }
+function renderExamNotes(t){ return `<ul class="chk-list">${t.examNotes.map(c=>`<li>${c}</li>`).join('')}</ul>`; }
+function renderDefinitions(t){
+  return `<div class="tblwrap"><table class="cmp"><thead><tr><th>Term</th><th>Definition</th></tr></thead><tbody>${t.definitions.map(d=>`<tr><td><strong>${d.term}</strong></td><td>${d.def}</td></tr>`).join('')}</tbody></table></div>`;
+}
+function renderKeypoints(t){ return `<ul class="chk-list">${t.keypoints.map(c=>`<li>${c}</li>`).join('')}</ul>`; }
+function renderScenario(t){
+  const id = nid('scn');
+  return `<p><span class="badge">Scenario</span></p><p>${t.scenario.setup}</p><p><strong>${t.scenario.question}</strong></p>
+  <div class="reveal" id="${id}" onclick="toggleReveal('${id}')">
+    <span class="rhint">click to reveal</span>
+    <div class="rq">Reveal model answer</div>
+    <div class="ra">${t.scenario.answer}</div>
+  </div>`;
+}
+function renderHidden(t){
+  const id = nid('hid');
+  return `<div class="reveal" id="${id}" onclick="toggleReveal('${id}')">
+    <span class="rhint">click / SPACE</span>
+    <div class="rq">Try to recall everything about "${t.title}" before revealing.</div>
+    <div class="ra">${t.summary}<br><br><strong>Key points:</strong><ul>${t.keypoints.map(k=>`<li>${k}</li>`).join('')}</ul></div>
+  </div>`;
+}
+
+const RENDERERS = {
+  beginner:renderBeginner, detailed:renderDetailed, analogy:renderAnalogy, ascii:renderAscii,
+  cmpTable:renderCmp, interview:renderInterview, mcq:renderMcq, fib:renderFib, tf:renderTf,
+  flash:renderFlash, memory:renderMemory, mistakes:renderMistakes, commands:renderCommands,
+  cheat:renderCheat, summary:renderSummary, examNotes:renderExamNotes, definitions:renderDefinitions,
+  keypoints:renderKeypoints, scenario:renderScenario, hidden:renderHidden
+};
+
+function escapeHtml(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function escAttr(s){ return String(s).replace(/'/g,"&#39;").replace(/"/g,'&quot;'); }
+
+/* ============ RENDER TOPIC ============ */
+function renderTopic(t, idx){
+  const blocksHtml = BLOCK_DEFS.map((b,i)=>{
+    const blockKey = t.id+'__'+b.key;
+    const bodyHtml = RENDERERS[b.key](t);
+    return `<div class="block" id="block_${blockKey}" data-blockkey="${blockKey}">
+      <div class="block-head" onclick="toggleBlock('${blockKey}')">
+        <span class="bnum">${String(i+1).padStart(2,'0')}</span>
+        <span class="bicon">${b.icon}</span>
+        <h3>${b.title}</h3>
+        <span class="chev">▾</span>
+      </div>
+      <div class="block-body"><div class="block-inner">${bodyHtml}</div></div>
+    </div>`;
+  }).join('');
+
+  return `<section class="topic-section" id="topic_${t.id}">
+    <div class="topic-head">
+      <div class="ticon-big" style="background:${t.accent}18;border-color:${t.accent}55;">${t.icon}</div>
+      <div><h2>${idx+1}. ${t.title}</h2><p>${t.subtitle}</p></div>
+      <div class="topic-checkbox">
+        <span class="fav" id="fav_${t.id}" onclick="toggleFavTopic('${t.id}')">★</span>
+        <span onclick="toggleTopicDone('${t.id}')">Mark complete</span>
+        <span class="box" id="box_${t.id}" onclick="toggleTopicDone('${t.id}')"></span>
+      </div>
+    </div>
+    ${blocksHtml}
+  </section>`;
+}
+
+function renderAllTopics(){
+  document.getElementById('topicsContainer').innerHTML = DATA.map((t,i)=>renderTopic(t,i)).join('');
+}
+
+/* ============ TOC ============ */
+function renderToc(){
+  const html = DATA.map(t=>{
+    const subs = BLOCK_DEFS.map(b=>`<a href="#block_${t.id}__${b.key}" onclick="openAndScroll('${t.id}__${b.key}');return false;">${b.icon} ${b.title}</a>`).join('');
+    return `<div class="toc-topic">
+      <a href="#topic_${t.id}" data-topic="${t.id}">
+        <span>${t.icon} ${t.title}</span>
+        <span class="tcheck" id="toccheck_${t.id}"></span>
+      </a>
+      <div class="toc-sub">${subs}</div>
+    </div>`;
+  }).join('') + `<div class="toc-topic"><a href="#finalCheat"><span>📋 Master Cheat Sheet</span></a></div>`;
+  document.getElementById('tocList').innerHTML = html;
+}
+
+function openAndScroll(blockKey){
+  const block = document.getElementById('block_'+blockKey);
+  if(block){
+    block.classList.add('open');
+    block.querySelector('.block-body').style.maxHeight = block.querySelector('.block-body').scrollHeight+'px';
+    block.scrollIntoView({behavior:'smooth',block:'start'});
+  }
+}
+
+
+/* ============ ACCORDION ============ */
+function toggleBlock(blockKey){
+  const block = document.getElementById('block_'+blockKey);
+  const body = block.querySelector('.block-body');
+  const isOpen = block.classList.contains('open');
+  if(isOpen){
+    body.style.maxHeight = body.scrollHeight+'px';
+    requestAnimationFrame(()=>{ body.style.maxHeight = '0px'; });
+    block.classList.remove('open');
+  } else {
+    block.classList.add('open');
+    body.style.maxHeight = body.scrollHeight+'px';
+    markBlockProgress(blockKey);
+  }
+}
+
+function markBlockProgress(blockKey){
+  if(!STATE.progress[blockKey]){
+    STATE.progress[blockKey] = true;
+    updateProgress();
+  }
+}
+
+/* ============ REVEAL ============ */
+function toggleReveal(id){
+  const el = document.getElementById(id);
+  el.classList.toggle('shown');
+}
+
+/* ============ MCQ ============ */
+function answerMcq(id, chosen, correct){
+  const el = document.getElementById(id);
+  if(el.classList.contains('answered')) return;
+  el.classList.add('answered');
+  const opts = el.querySelectorAll('.mopt');
+  opts[correct].classList.add('correct');
+  if(chosen !== correct) opts[chosen].classList.add('wrong');
+  markBlockProgress(el.closest('.block').dataset.blockkey);
+}
+
+/* ============ FIB ============ */
+function checkFib(id, ans){
+  const input = document.getElementById(id+'_in');
+  const val = (input.value||'').trim().toLowerCase();
+  const correct = val === ans.toLowerCase();
+  input.classList.remove('correct','wrong');
+  input.classList.add(correct?'correct':'wrong');
+  markBlockProgress(document.getElementById(id).closest('.block').dataset.blockkey);
+}
+
+/* ============ TRUE/FALSE ============ */
+function answerTf(id, chosen, correctAns, explain){
+  const el = document.getElementById(id);
+  if(el.dataset.answered) return;
+  el.dataset.answered = "1";
+  const btns = el.querySelectorAll('button');
+  const isRight = chosen === correctAns;
+  btns.forEach(b=>{
+    const isTrueBtn = b.textContent.trim()==='True';
+    if((isTrueBtn && correctAns) || (!isTrueBtn && !correctAns)) b.classList.add('correct');
+  });
+  if(!isRight){
+    btns.forEach(b=>{
+      const isTrueBtn = b.textContent.trim()==='True';
+      if((isTrueBtn && chosen) || (!isTrueBtn && !chosen)) b.classList.add('wrong');
+    });
+  }
+  let note = document.createElement('div');
+  note.style.cssText='margin-top:8px;font-size:12px;color:var(--text-dim);width:100%;';
+  note.textContent = '💡 '+explain;
+  el.appendChild(note);
+  markBlockProgress(el.closest('.block').dataset.blockkey);
+}
+
+/* ============ FAVORITES / COMPLETION ============ */
+function toggleFavTopic(id){
+  STATE.favTopics[id] = !STATE.favTopics[id];
+  document.getElementById('fav_'+id).classList.toggle('active', !!STATE.favTopics[id]);
+  updateFavCount();
+}
+function toggleTopicDone(id){
+  STATE.topicDone[id] = !STATE.topicDone[id];
+  const box = document.getElementById('box_'+id);
+  const tocbox = document.getElementById('toccheck_'+id);
+  box.classList.toggle('done', !!STATE.topicDone[id]);
+  box.textContent = STATE.topicDone[id] ? '✓' : '';
+  tocbox.classList.toggle('done', !!STATE.topicDone[id]);
+  tocbox.textContent = STATE.topicDone[id] ? '✓' : '';
+  updateProgress();
+}
+function updateFavCount(){
+  document.getElementById('favCount').textContent = Object.values(STATE.favTopics).filter(Boolean).length;
+}
+
+const TOTAL_BLOCKS = DATA.length * BLOCK_DEFS.length;
+function updateProgress(){
+  const done = Object.values(STATE.progress).filter(Boolean).length;
+  const pct = Math.round((done/TOTAL_BLOCKS)*100);
+  document.getElementById('progressPct').textContent = pct+'%';
+  document.getElementById('progressMiniFill').style.width = pct+'%';
+  document.getElementById('progressBig').textContent = pct+'%';
+}
+
+/* ============ TIMERS ============ */
+function fmtTime(totalSec){
+  const h = Math.floor(totalSec/3600), m = Math.floor((totalSec%3600)/60), s = totalSec%60;
+  return h>0 ? `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}` : `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+
+function togglePomo(){
+  STATE.pomoRunning = !STATE.pomoRunning;
+  document.getElementById('pomoToggle').textContent = STATE.pomoRunning ? 'Pause' : 'Start';
+  if(STATE.pomoRunning){
+    STATE.pomoInterval = setInterval(()=>{
+      if(STATE.pomoSeconds>0){
+        STATE.pomoSeconds--;
+        const disp = fmtTime(STATE.pomoSeconds);
+        document.getElementById('pomoDisplay').textContent = disp;
+        document.getElementById('pomoBtn').textContent = '⏱ '+disp;
+      } else {
+        clearInterval(STATE.pomoInterval);
+        STATE.pomoRunning = false;
+        document.getElementById('pomoToggle').textContent = 'Start';
+        document.getElementById('pomoDisplay').textContent = "Done! 🎉";
+      }
+    },1000);
+  } else {
+    clearInterval(STATE.pomoInterval);
+  }
+}
+
+function toggleStopwatch(){
+  STATE.stopwatchRunning = !STATE.stopwatchRunning;
+  document.getElementById('stopwatchToggle').textContent = STATE.stopwatchRunning ? 'Pause' : 'Start';
+  if(STATE.stopwatchRunning){
+    STATE.swInterval = setInterval(()=>{
+      STATE.studySeconds++;
+      const disp = fmtTime(STATE.studySeconds);
+      document.getElementById('stopwatchDisplay').textContent = disp;
+      document.getElementById('statTime').textContent = disp;
+    },1000);
+  } else {
+    clearInterval(STATE.swInterval);
+  }
+}
+
+/* ============ SEARCH ============ */
+function clearHighlights(){
+  document.querySelectorAll('mark.search-hl').forEach(m=>{
+    const parent = m.parentNode;
+    parent.replaceChild(document.createTextNode(m.textContent), m);
+    parent.normalize();
+  });
+}
+function runSearch(q){
+  clearHighlights();
+  const countEl = document.getElementById('searchCount');
+  if(!q || q.length<2){ countEl.textContent=''; return; }
+  const re = new RegExp('('+q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi');
+  let matches = 0;
+  const blocks = document.querySelectorAll('.block-inner, .topic-head h2, .topic-head p');
+  blocks.forEach(node=>{
+    walkAndHighlight(node, re, ()=>matches++);
+  });
+  countEl.textContent = matches ? matches+' matches' : 'no matches';
+  if(matches>0){
+    const first = document.querySelector('mark.search-hl');
+    if(first){
+      const block = first.closest('.block');
+      if(block && !block.classList.contains('open')) toggleBlock(block.dataset.blockkey);
+      first.scrollIntoView({behavior:'smooth',block:'center'});
+    }
+  }
+}
+function walkAndHighlight(node, re, cb){
+  for(let child of Array.from(node.childNodes)){
+    if(child.nodeType===3){
+      const text = child.textContent;
+      if(re.test(text)){
+        re.lastIndex=0;
+        const frag = document.createDocumentFragment();
+        let lastIdx=0, m;
+        while((m = re.exec(text))){
+          frag.appendChild(document.createTextNode(text.slice(lastIdx,m.index)));
+          const mark = document.createElement('mark');
+          mark.className='search-hl';
+          mark.textContent = m[0];
+          frag.appendChild(mark);
+          lastIdx = m.index+m[0].length;
+          cb();
+        }
+        frag.appendChild(document.createTextNode(text.slice(lastIdx)));
+        node.replaceChild(frag, child);
+      }
+    } else if(child.nodeType===1 && child.tagName!=='INPUT' && child.tagName!=='BUTTON'){
+      walkAndHighlight(child, re, cb);
+    }
+  }
+}
+
+/* ============ EXPAND ALL ============ */
+let allExpanded = false;
+function toggleExpandAll(){
+  allExpanded = !allExpanded;
+  document.querySelectorAll('.block').forEach(block=>{
+    const body = block.querySelector('.block-body');
+    if(allExpanded){
+      block.classList.add('open');
+      body.style.maxHeight = body.scrollHeight+'px';
+    } else {
+      body.style.maxHeight = '0px';
+      block.classList.remove('open');
+    }
+  });
+  document.getElementById('expandAllBtn').textContent = allExpanded ? '⇕ Collapse All' : '⇕ Expand All';
+}
+
+/* ============ KEYBOARD SHORTCUTS ============ */
+let currentTopicIdx = 0;
+function scrollToTopicIdx(i){
+  if(i<0) i=0;
+  if(i>=DATA.length) i=DATA.length-1;
+  currentTopicIdx = i;
+  document.getElementById('topic_'+DATA[i].id).scrollIntoView({behavior:'smooth',block:'start'});
+}
+document.addEventListener('keydown', (e)=>{
+  const tag = document.activeElement.tagName;
+  if(tag==='INPUT' || tag==='TEXTAREA'){
+    if(e.key==='Escape') document.activeElement.blur();
+    return;
+  }
+  if(e.key===' '){
+    e.preventDefault();
+    const openBlocks = document.querySelectorAll('.block.open .reveal:not(.shown)');
+    if(openBlocks.length>0){ openBlocks[0].classList.add('shown'); openBlocks[0].scrollIntoView({behavior:'smooth',block:'center'}); }
+  } else if(e.key==='ArrowRight'){
+    scrollToTopicIdx(currentTopicIdx+1);
+  } else if(e.key==='ArrowLeft'){
+    scrollToTopicIdx(currentTopicIdx-1);
+  } else if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='f'){
+    e.preventDefault();
+    document.getElementById('searchBox').focus();
+  }
+});
+
+/* ============ MASTER CHEAT SHEET ============ */
+function renderMasterCheat(){
+  const html = DATA.map(t=>{
+    return `<div class="block open" style="margin-bottom:16px;">
+      <div class="block-head" style="cursor:default;">
+        <span class="bicon">${t.icon}</span><h3>${t.title}</h3>
+      </div>
+      <div class="block-body" style="max-height:none;"><div class="block-inner">
+        <ul class="chk-list">${t.cheat.map(c=>`<li>${c}</li>`).join('')}</ul>
+      </div></div>
+    </div>`;
+  }).join('');
+  document.getElementById('masterCheatBody').innerHTML = html;
+}
+
+/* ============ STATS ============ */
+function renderStats(){
+  document.getElementById('statConcepts').textContent = DATA.length * BLOCK_DEFS.length;
+  document.getElementById('statCards').textContent = DATA.reduce((s,t)=>s+t.flash.length,0);
+  const qs = DATA.reduce((s,t)=>s+t.mcq.length+t.tf.length+t.fib.length+t.interview.length,0);
+  document.getElementById('statQs').textContent = qs;
+}
+
+/* ============ SCROLLSPY + BACK TO TOP ============ */
+function initScrollSpy(){
+  window.addEventListener('scroll', ()=>{
+    const backBtn = document.getElementById('backTop');
+    if(window.scrollY>500) backBtn.classList.add('show'); else backBtn.classList.remove('show');
+
+    let currentId = null;
+    document.querySelectorAll('.topic-section').forEach((sec,i)=>{
+      const rect = sec.getBoundingClientRect();
+      if(rect.top < 200) currentId = sec.id;
+    });
+    document.querySelectorAll('#toc .toc-topic > a').forEach(a=>a.classList.remove('current'));
+    if(currentId){
+      const link = document.querySelector(`#toc a[data-topic="${currentId.replace('topic_','')}"]`);
+      if(link) link.classList.add('current');
+      const idx = DATA.findIndex(t=>'topic_'+t.id===currentId);
+      if(idx>=0) currentTopicIdx = idx;
+    }
+  });
+}
+
+/* ============ INIT ============ */
+function init(){
+  renderToc();
+  renderAllTopics();
+  renderMasterCheat();
+  renderStats();
+  updateProgress();
+
+  document.getElementById('searchBox').addEventListener('input', (e)=>runSearch(e.target.value));
+  document.getElementById('pomoToggle').addEventListener('click', togglePomo);
+  document.getElementById('pomoBtn').addEventListener('click', togglePomo);
+  document.getElementById('stopwatchToggle').addEventListener('click', toggleStopwatch);
+  document.getElementById('expandAllBtn').addEventListener('click', toggleExpandAll);
+  document.getElementById('resetProgress').addEventListener('click', ()=>{
+    if(confirm('Reset all progress, checkmarks and timers?')){
+      STATE.progress={}; STATE.topicDone={};
+      document.querySelectorAll('.box, .tcheck').forEach(b=>{b.classList.remove('done');b.textContent='';});
+      updateProgress();
+    }
+  });
+  document.getElementById('viewFavs').addEventListener('click', ()=>{
+    const favs = Object.keys(STATE.favTopics).filter(k=>STATE.favTopics[k]);
+    if(favs.length===0){ alert('No bookmarked topics yet — click the ★ next to a topic title to bookmark it.'); return; }
+    alert('Bookmarked topics:\\n\\n'+favs.map(id=>DATA.find(t=>t.id===id).title).join('\\n'));
+  });
+  document.getElementById('bookmarkBtn').addEventListener('click', ()=>{
+    document.getElementById('viewFavs').click();
+  });
+  document.getElementById('backTop').addEventListener('click', ()=>window.scrollTo({top:0,behavior:'smooth'}));
+
+  initScrollSpy();
+}
+
+document.addEventListener('DOMContentLoaded', init);
+
+</script>
+</body>
+</html>
